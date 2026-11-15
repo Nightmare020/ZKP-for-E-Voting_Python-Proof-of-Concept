@@ -8,7 +8,7 @@ import json as js
 from typing import Any
 import time
 from secrets import randbelow
-
+from print_color import print
 
 app = typer.Typer()
 def old_vote_receiver(p, q, g, h) -> None:
@@ -19,7 +19,7 @@ def old_vote_receiver(p, q, g, h) -> None:
     def bottle_serv() -> Any:
         '''
         Stage 1: Receive the ephemeral sign u from sender and send the challenge c to sender
-        Stage 2: Receive the z from sender
+        Stage 2: Receive the z from sender and validate it
         '''
         nonlocal stage, u, c 
         if stage==1:
@@ -59,7 +59,7 @@ def old_vote_sender(p, q, x, g, h) ->None:
         '''
         if stage==1:
             u= pow(g,r,p)
-            print("value of u:", u)
+            print(f"{u}\n\n", tag_color='yellow', tag="u", color='white', background="grey")
             data = js.dumps({'u': u})
             headers = {'Content-Type': 'application/json'}
             response = rq.post('http://localhost:8082/vote', data=data, headers=headers)
@@ -70,12 +70,14 @@ def old_vote_sender(p, q, x, g, h) ->None:
             data = js.dumps({'z': z})
             headers = {'Content-Type': 'application/json'}
             response = rq.post('http://localhost:8082/vote', data=data, headers=headers)
-            print("\nResponse:", str(response.json().get('return code')))
+            print(str(response.json().get('return code')), "\n\n\n",  tag_color='yellow', tag="Response", color='white')
         return -1
     for loff in range(1, 3):
         c=int(serv(loff,c))
-        print(c,"c value", c)
-    print(f"\nSuccessfully showed the key worked for public key h: {h} with private key x: {x}")
+        print(f"{c}",tag_color='yellow', tag="c", color='white', background="grey")
+    print(tag_color='green', tag="Successfully showed the key worked for public key", color='white')
+    print(f"{h}\n\n",tag_color='green', tag="h", color='white', background="grey")
+    print(f"{x}\n\n",tag_color='green', tag="x", color='white', background="grey")
     pass
 
 @app.command()
@@ -88,15 +90,13 @@ def send(send: str, mode: str = "old", debug: bool = False) -> None:
         mode (str, optional): The mode of sending. Defaults to "old" which represents the 3 way schnoor transfer.
         debug (bool, optional): Whether to enable debug mode. Defaults to False.
     """
-
-
     q=0
     p=0
     g=-1
     # generates a q 
     while  q<2**124:
         q=number.getPrime(1024)
-        print(f"\n\nq: {q}")
+        print(f"{q}\n\n", tag_color='yellow', tag="q", color='white', background="grey")
     # generates a p TODO: improve this efficiency and security of this math this is cursed as hell
     k=0
     while True:
@@ -104,24 +104,23 @@ def send(send: str, mode: str = "old", debug: bool = False) -> None:
        p=(k)*q+1
        if number.isPrime(p):
            break
-    print(f"\n\np: {p}")
+    print(f"{p}\n\n", tag_color='yellow', tag="p", color='white', background="grey")
     while True:
         a = randbelow(p - 3) + 2  # Random integer from 2 through p-2
         g = pow(a, k, p)         # k = (p-1)//q
         if g != 1:
             break
     # TODO: REDO THIS SECTION OR MAKE IT EASIER TO EXPLAIN
-    print(f"\ng: {g}]\n")
+    print(f"{g}]\n\n\n\n", tag_color='yellow', tag="g", color='white', background="grey")
 
 
-    print(pow(g, q, p))
     assert pow(g, q, p) == 1
     # generates the private key x:
     x= randint(221, q-1)
     # generate public key h
     h = pow(g, x, p)
     # start agents
-    print("\nreached multipoint")
+    print(tag_color='magenta', tag="Reached Multipoint", color='white')
     p1 = mp.Process(target=old_vote_receiver, args=(p, q, g, h))
     p2 = mp.Process(target=old_vote_sender, args=(p, q, x, g, h))
     p1.start()
@@ -130,5 +129,5 @@ def send(send: str, mode: str = "old", debug: bool = False) -> None:
 
 if __name__== "__main__":
     # Your main code logic here
-    print("reached entrypoint")
+    print(tag_color='green', tag="Reached Entrypoint", color='white')
     app()

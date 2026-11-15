@@ -619,6 +619,21 @@ optional = ["typing-extensions (>=4)"]
 re2 = ["google-re2 (>=1.1)"]
 
 [[package]]
+name = "print-color"
+version = "0.4.8"
+description = "A simple package to print in color to the terminal"
+optional = false
+python-versions = ">=3.7"
+groups = ["main"]
+files = [
+    {file = "print_color-0.4.8-py3-none-any.whl", hash = "sha256:8eaa5b8a9ee39e9e4dbfe1efef463ff9c91b5606c520fe9a9ededb3c26d74472"},
+    {file = "print_color-0.4.8.tar.gz", hash = "sha256:20e4c7c565c0359d980513a9e0cde4a59a468e5ffee904b5e4614c721319c8a3"},
+]
+
+[package.extras]
+dev = ["pytest"]
+
+[[package]]
 name = "pycryptodome"
 version = "4.4.0"
 description = "Cryptographic library for Python"
@@ -972,4 +987,4 @@ zstd = ["backports-zstd (>=1.0.0) ; python_version < \"3.14\""]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13"
-content-hash = "8ec5a31e0e04f9dd76439d890897b5666b259b0198cf1d41b053bc081716767e"
+content-hash = "212bca7acc1819ea959b9c66a35514793063bd3c9e1a961c4ab171ff7d032d8f"

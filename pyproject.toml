@@ -12,7 +12,8 @@ dependencies = [
     "pycryptodome (>=4.4.0,<5.0.0)",
     "bottle (>=0.13.4,<0.14.0)",
     "typer (>=0.29.1,<0.30.0)",
-    "requests (>=2.34.2,<3.0.0)"
+    "requests (>=2.34.2,<3.0.0)",
+    "print-color (>=0.4.8,<0.5.0)"
 ]
 
 [dependency-groups]
