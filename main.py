@@ -59,6 +59,8 @@ def old_vote_sender(p, q, x, g, h) ->None:
     #run(host='localhost', port=8081, debug=True, reloader=True)
     time.sleep(6)
     r=randint(4, q-1)
+    print(f"{r}\n\n", tag_color='yellow', tag="r", color='white', background="grey")
+
     c=0
     def serv(stage:int, c:int) -> int:
         '''
