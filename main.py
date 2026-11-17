@@ -33,6 +33,14 @@ def old_vote_receiver(p, q, g, h) -> None:
         if stage==2:
             z=request.json.get('z')
             if z !=0:
+                # We cannot recover x from z, so if x + r//c and r//c is almost always 0 (very samll number), we may recover x
+                # This can be later used for a test unreduced response leak secret key
+                x_guess = z // c
+                for k in range (0, 1000):
+                    if pow(g, x_guess - k, p) == h:
+                        print(f"Recovered private x: {x_guess+k}", tag_color='green', tag="x", color='white', background="grey")
+                        break
+
                 if pow(g, z, p) == (u * pow(h, c, p)) % p:
                     print("Vote received successfully")
                     # reset stage to allow for another person to verify 
@@ -66,7 +74,8 @@ def old_vote_sender(p, q, x, g, h) ->None:
             c = int(response.json().get('c'))
             return c
         if stage==2:
-            z= (r+x*c)
+            z= (r + x * c) % q
+            print(f"{z}\n\n", tag_color='yellow', tag="z", color='white', background="grey")
             data = js.dumps({'z': z})
             headers = {'Content-Type': 'application/json'}
             response = rq.post('http://localhost:8082/vote', data=data, headers=headers)
@@ -101,7 +110,7 @@ def send(send: str, mode: str = "old", debug: bool = False) -> None:
     k=0
     while True:
        k=randint(48080,2**2047)
-       p=(k)*q+1
+       p = k * q + 1
        if number.isPrime(p):
            break
     print(f"{p}\n\n", tag_color='yellow', tag="p", color='white', background="grey")
