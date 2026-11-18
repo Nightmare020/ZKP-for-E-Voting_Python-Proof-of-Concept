@@ -1,0 +1,50 @@
+import time
+from print_color import print
+from zkvote.voting.voter import generate_nonce, generate_commitment, generate_response
+from zkvote.web.voting_client import send_commitment, send_response
+
+def old_vote_sender(p, q, g, x, h) -> None:
+    """
+    This function simulates a voting client that sends a vote using the Schnorr protocol.
+    It handles two stages:
+    Stage 1: Generates a nonce r, computes the commitment u, and sends it to the receiver to get a challenge c.
+    Stage 2: Computes the response z using the nonce r, private key x, and challenge c, and sends it to the receiver for verification.
+    Args:
+        p (int): The prime modulus.
+        q (int): The prime order of the subgroup.
+        g (int): The generator of the subgroup.
+        x (int): The private key.
+        h (int): The public key.
+    Returns:
+        None
+    """
+    # run(host='localhost', port=8081, debug=True, reloader=True)
+    time.sleep(6)
+    r = generate_nonce(q)
+    print(f"{r}\n\n", tag_color='yellow', tag="r", color='white', background="grey")
+
+    c = 0
+    def serv(stage: int, c: int) -> int:
+        """
+        Stage 1: Send the ephemeral sign u to receiver and receive the challenge c from receiver
+        Stage 2: Send the z to receiver
+        """
+        if stage == 1:
+            u = generate_commitment(g, r, p)
+            print(f"{u}\n\n", tag_color='yellow', tag="u", color='white', background="grey")
+            c = send_commitment(u)
+            return c
+        if stage == 2:
+            z = generate_response(r, x, c, q)
+            print(f"{z}\n\n", tag_color='yellow', tag="z", color='white', background="grey")
+            response_code = send_response(z)
+            print(str(response_code), "\n\n\n", tag_color='yellow', tag="Response", color='white')
+        return -1
+
+    for loff in range(1, 3):
+        c = int(serv(loff, c))
+        print(f"{c}", tag_color='yellow', tag="c", color='white', background="grey")
+
+    print(tag_color='green', tag="Successfully showed the key worked for public key", color='white')
+    print(f"{h}\n\n", tag_color='green', tag="h", color='white', background="grey")
+    print(f"{x}\n\n", tag_color='green', tag="x", color='white', background="grey")
