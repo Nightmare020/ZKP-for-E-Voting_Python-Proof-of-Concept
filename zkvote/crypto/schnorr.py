@@ -1,4 +1,5 @@
 from random import randint
+from zkvote.crypto.hashing import hash_to_challenge
 
 def generate_keypair(p, q, g):
     """"
@@ -31,3 +32,42 @@ def verify_schnorr(g, z, p, u, h, c):
     This equation is derived from the properties of the Schnorr protocol.
     """
     return pow(g, z, p) == (u * pow(h, c, p)) % p
+
+def generate_fiat_shamir_challenge(g, p, q, h, u, aux):
+    """
+    Generates a challenge using the Fiat-Shamir heuristic, which transforms an interactive proof into a non-interactive one.
+    Args:
+        g (int): The generator of the group.
+        p (int): A prime number such that p = kq + 1 for some integer k.
+        q (int): A prime number representing the order of the group.
+        h (int): The public key.
+        u (int): The commitment.
+        aux (str): Any auxiliary data to include in the challenge generation.
+    Returns:
+        int: The generated challenge.
+    """
+    return hash_to_challenge(q, "SchnorrFiatShamir", p, q, g, h, u, aux)
+
+def verify_fiat_shamir(g, z, p, q, u,h, c, aux):
+    """
+    Verifies the zero-knowledge proof using the Fiat-Shamir heuristic.
+    Args:
+        g (int): The generator of the group.
+        z (int): The response from the prover.
+        p (int): A prime number such that p = kq + 1 for some integer k.
+        q (int): A prime number representing the order of the group.
+        u (int): The commitment.
+        h (int): The public key.
+        c (int): The challenge.
+        aux (str): Any auxiliary data to include in the challenge generation.
+    Returns:
+        bool: True if the proof is valid, False otherwise.
+    """
+    # Check if the response z is within the valid range [0, q-1]
+    if not (0 <= z < q):
+        return False
+
+    if c != generate_fiat_shamir_challenge(g, p, q, h, u, aux):
+        return False
+
+    return verify_schnorr(g, z, p, u, h, c)
