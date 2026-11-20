@@ -50,7 +50,7 @@ def generate_fiat_shamir_challenge(g, p, q, h, u, aux):
 
 def verify_fiat_shamir(g, z, p, q, u,h, c, aux):
     """
-    Verifies the zero-knowledge proof using the Fiat-Shamir heuristic.
+    Verifies the zero-knowledge proof using the Fiat-Shamir transformation.
     Args:
         g (int): The generator of the group.
         z (int): The response from the prover.
@@ -63,10 +63,15 @@ def verify_fiat_shamir(g, z, p, q, u,h, c, aux):
     Returns:
         bool: True if the proof is valid, False otherwise.
     """
+    # Check if the commitment u is valid for the given group parameters q and p
+    if not is_valid_commitment(u, q, p):
+        return False
+    
     # Check if the response z is within the valid range [0, q-1]
     if not (0 <= z < q):
         return False
 
+    # Generate the challenge using the Fiat-Shamir heuristic and compare it with the provided challenge c
     if c != generate_fiat_shamir_challenge(g, p, q, h, u, aux):
         return False
 

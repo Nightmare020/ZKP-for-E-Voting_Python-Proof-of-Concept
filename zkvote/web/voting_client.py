@@ -35,3 +35,18 @@ def send_response(z):
     headers = {'Content-Type': 'application/json'}
     response = rq.post('http://localhost:8082/vote', data=data, headers=headers)
     return str(response.json().get('return code'))
+
+def send_fiat_shamir_proof(u, c, z):
+    """
+    Sends the commitment u, challenge c, and response z to the server for verification using the Fiat-Shamir transformation in a single message.
+    Args:
+        u (int): The commitment to be sent to the server.
+        c (int): The challenge to be sent to the server.
+        z (int): The response to be sent to the server.
+    Returns:
+        str: The validation result from the server.
+    """
+    data = js.dumps({'u': u, 'c': c, 'z': z})
+    headers = {'Content-Type': 'application/json'}
+    response = rq.post('http://localhost:8082/vote_fs', data=data, headers=headers)
+    return str(response.json().get('return code'))

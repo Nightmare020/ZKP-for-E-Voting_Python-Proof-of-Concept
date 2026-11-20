@@ -1,5 +1,7 @@
-from zkvote.crypto.schnorr import is_valid_commitment, generate_challenge, verify_schnorr
 from print_color import print
+from zkvote.crypto.schnorr import is_valid_commitment, generate_challenge, verify_schnorr
+from zkvote.crypto.schnorr import verify_fiat_shamir
+
 
 def receive_commitment(u, q, p):
     """
@@ -31,3 +33,26 @@ def receive_response(z, c, g, p, u, h):
         bool: True if the response is valid, False otherwise.
     """
     return verify_schnorr(g, z, p, u, h, c)
+
+def receive_fiat_shamir_proof(u, c, z, g, p, q, h, aux):
+    """
+    Receives a zero-knowledge proof using the Fiat-Shamir transformation and verifies it in one step.
+    Args:
+        u (int): The commitment received from the sender.
+        c (int): The challenge that was sent to the sender.
+        z (int): The response received from the sender.
+        g (int): The generator for the group.
+        p (int): The prime number for the modulus.
+        q (int): The prime number for the group order.
+        h (int): The public key of the sender.
+        aux (str): Any auxiliary data to include in the challenge generation.
+    Returns:
+        bool: True if the proof is valid, False otherwise.
+    """
+    # Check if the commitment u is valid for the given group parameters q and p
+    if not is_valid_commitment(u, q, p):
+        print("Invalid commitment received.")
+        return False
+
+    # Verify the zero-knowledge proof using the Fiat-Shamir transformation
+    return verify_fiat_shamir(g, z, p, q, u, h, c, aux)

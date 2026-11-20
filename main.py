@@ -3,8 +3,8 @@ import multiprocessing as mp
 from print_color import print
 from zkvote.crypto.group import generate_group
 from zkvote.crypto.schnorr import generate_keypair
-from zkvote.web.server_app import old_vote_receiver
-from zkvote.web.client_app import old_vote_sender
+from zkvote.web.server_app import old_vote_receiver, fs_vote_receiver
+from zkvote.web.client_app import old_vote_sender, fs_vote_sender
 
 app = typer.Typer()
 
@@ -24,10 +24,18 @@ def send(send: str, mode: str = "old", debug: bool = False) -> None:
     # generate keypair
     x, h = generate_keypair(p, q, g)
 
+    # Pick the protocol based on the mode
+    if mode == "old":
+        receiver, sender = old_vote_receiver, old_vote_sender
+    elif mode == "fs":
+        receiver, sender = fs_vote_receiver, fs_vote_sender
+    else:
+        raise typer.BadParameter(f"Invalid mode: {mode}. Choose 'old' or 'fs'.")
+
     # start agents
     print(tag_color='magenta', tag="Reached Multipoint", color='white')
-    p1 = mp.Process(target=old_vote_receiver, args=(p, q, g, h))
-    p2 = mp.Process(target=old_vote_sender, args=(p, q, g, x, h))
+    p1 = mp.Process(target=receiver, args=(p, q, g, h))
+    p2 = mp.Process(target=sender, args=(p, q, g, x, h))
     p1.start()
     p2.start()
 

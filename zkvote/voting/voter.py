@@ -1,4 +1,5 @@
 from random import randint
+from zkvote.crypto.schnorr import generate_fiat_shamir_challenge
 
 def generate_nonce(q):
     """
@@ -36,3 +37,23 @@ def generate_response(r, x, c, q):
         int: The generated response z.
     """
     return (r + x * c) % q
+
+def generate_fiat_shamir_proof(g, p, q, x, h, aux):
+    """
+    Generates a zero-knowledge proof using the Fiat-Shamir transformation.
+    The steps are teh same as in the interactive version, only the challenge c comes from a hash function instead of the verifier.
+    Args:
+        g (int): The generator of the group.
+        p (int): A prime number such that p = kq + 1 for some integer k.
+        q (int): A prime number representing the order of the group.
+        x (int): The private key.
+        h (int): The public key.
+        aux (str): Any auxiliary data to include in the challenge generation.
+    Returns:
+        tuple: A tuple containing the commitment u, the challenge c, and the response z.
+    """
+    r = generate_nonce(q) # Generate a random nonce r
+    u = generate_commitment(g, r, p) # Generate the commitment u
+    c = generate_fiat_shamir_challenge(g, p, q, h, u, aux) # Generate the challenge c using the Fiat-Shamir transformation
+    z = generate_response(r, x, c, q) # Generate the response z
+    return u, c, z
