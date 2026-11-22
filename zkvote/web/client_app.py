@@ -4,9 +4,7 @@ from zkvote.voting.voter import generate_nonce, generate_commitment, generate_re
 from zkvote.web.voting_client import send_commitment, send_response
 from zkvote.voting.voter import generate_fiat_shamir_proof
 from zkvote.web.voting_client import send_fiat_shamir_proof
-
-# Auxiliary data for the Fiat-Shamir transformation
-AUX = "zkvote-poc|Authentocate"
+from zkvote.crypto.schnorr import make_aux
 
 def old_vote_sender(p, q, g, x, h) -> None:
     """
@@ -54,7 +52,7 @@ def old_vote_sender(p, q, g, x, h) -> None:
     print(f"{h}\n\n", tag_color='green', tag="h", color='white', background="grey")
     print(f"{x}\n\n", tag_color='green', tag="x", color='white', background="grey")
 
-def fs_vote_sender(p, q, g, x, h) -> None:
+def fs_vote_sender(p, q, g, x, h, vote) -> None:
     """
     This function simulates a voting client that sends a vote using the Fiat-Shamir transformation.
     It generates a zero-knowledge proof in one step and sends it to the receiver for verification.
@@ -70,13 +68,18 @@ def fs_vote_sender(p, q, g, x, h) -> None:
     time.sleep(6)
 
     # Generate the zero-knowledge proof using the Fiat-Shamir transformation
-    u, c, z = generate_fiat_shamir_proof(g, p, q, x, h, AUX)
+    aux = make_aux(vote)
+    print(f"{vote}\n\n", tag_color='yellow', tag="vote", color='white', background="grey")
+    print(f"{aux}\n\n", tag_color='yellow', tag="aux", color='white', background="grey")
+
+    # Generate the zero-knowledge proof using the Fiat-Shamir transformation
+    u, c, z = generate_fiat_shamir_proof(g, p, q, x, h, aux)
     print(f"{u}\n\n", tag_color='yellow', tag="u", color='white', background="grey")
     print(f"{c}\n\n", tag_color='yellow', tag="c", color='white', background="grey")
     print(f"{z}\n\n", tag_color='yellow', tag="z", color='white', background="grey")
 
     # Send the zero-knowledge proof to the receiver and receive the response code
-    response_code = send_fiat_shamir_proof(u, c, z)
+    response_code = send_fiat_shamir_proof(vote, u, c, z)
     print(str(response_code), "\n\n\n", tag_color='yellow', tag="Response", color='white')
 
     print(tag_color='green', tag="Successfully showed the key worked for public key", color='white')

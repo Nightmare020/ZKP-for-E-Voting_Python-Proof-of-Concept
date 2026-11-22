@@ -9,12 +9,12 @@ from zkvote.web.client_app import old_vote_sender, fs_vote_sender
 app = typer.Typer()
 
 @app.command()
-def send(send: str, mode: str = "old", debug: bool = False) -> None:
+def send(vote: str, mode: str = "old", debug: bool = False) -> None:
     """
     Send a message to the specified recipient.
 
     Args:
-        send (str): The message to be sent.
+        vote (str): The vote to be sent.
         mode (str, optional): The mode of sending. Defaults to "old" which represents the 3 way schnoor transfer.
         debug (bool, optional): Whether to enable debug mode. Defaults to False.
     """
@@ -27,15 +27,17 @@ def send(send: str, mode: str = "old", debug: bool = False) -> None:
     # Pick the protocol based on the mode
     if mode == "old":
         receiver, sender = old_vote_receiver, old_vote_sender
+        sender_args = (p, q, g, x, h)
     elif mode == "fs":
         receiver, sender = fs_vote_receiver, fs_vote_sender
+        sender_args = (p, q, g, x, h, vote)
     else:
         raise typer.BadParameter(f"Invalid mode: {mode}. Choose 'old' or 'fs'.")
 
     # start agents
     print(tag_color='magenta', tag="Reached Multipoint", color='white')
     p1 = mp.Process(target=receiver, args=(p, q, g, h))
-    p2 = mp.Process(target=sender, args=(p, q, g, x, h))
+    p2 = mp.Process(target=sender, args=sender_args)
     p1.start()
     p2.start()
 

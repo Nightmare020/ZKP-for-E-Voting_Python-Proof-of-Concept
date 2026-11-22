@@ -2,6 +2,12 @@ from print_color import print
 from zkvote.crypto.schnorr import is_valid_commitment, generate_challenge, verify_schnorr
 from zkvote.crypto.schnorr import verify_fiat_shamir
 
+# The valid voting options
+VALID_VOTES = ["Yes", "No", "Blank"]
+
+# The public bulletin board for storing and displaying votes
+# Every accepted vote is stored and displayed on the bulletin board.
+BOARD = []
 
 def receive_commitment(u, q, p):
     """
@@ -56,3 +62,21 @@ def receive_fiat_shamir_proof(u, c, z, g, p, q, h, aux):
 
     # Verify the zero-knowledge proof using the Fiat-Shamir transformation
     return verify_fiat_shamir(g, z, p, q, u, h, c, aux)
+
+def publish_vote(vote, u, c, z):
+    """
+    Publishes a vote to the bulletin board.
+    Args:
+        vote (str): The vote to be published.
+        u (int): The commitment associated with the vote.
+        c (int): The challenge associated with the vote.
+        z (int): The response associated with the vote.
+    Returns:
+        None
+    """
+    BOARD.append({
+        "vote": vote,
+        "u": u,
+        "c": c,
+        "z": z
+    })

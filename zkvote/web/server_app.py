@@ -2,10 +2,8 @@ from typing import Any
 from bottle import run, post, request, abort
 from print_color import print
 from zkvote.voting.bulletin_board import receive_commitment, receive_response
-from zkvote.voting.bulletin_board import receive_fiat_shamir_proof
-
-# Auxiliary data for the Fiat-Shamir transformation
-AUX = "zkvote-poc|Authentocate"
+from zkvote.voting.bulletin_board import receive_fiat_shamir_proof, publish_vote, VALID_VOTES, BOARD
+from zkvote.crypto.schnorr import make_aux
 
 def old_vote_receiver(p, q, g, h) -> None:
     """
@@ -69,18 +67,30 @@ def fs_vote_receiver(p, q, g, h) -> None:
     """
     @post("/vote_fs")
     def bottle_serv_fs() -> Any:
+        vote = request.json.get('vote') # the vote to be published (plaintext for now)
         u = request.json.get('u') # commitment
         c = request.json.get('c') # challenge
         z = request.json.get('z') # response
 
         # Check if any of the required parameters are missing
-        if u is None or c is None or z is None:
+        if vote is None or u is None or c is None or z is None:
             abort(400, "Missing parameters in the request")
 
+        # Only accept the official voting options
+        if vote not in VALID_VOTES:
+            return {'return code': f'failed: {vote} is not a valid voting option'}
+
+        # Rebuild aux from the vote received
+        #If the vote was changed on the way, the challenge will not match
+        aux = make_aux(vote)
+
         # Verify the zero-knowledge proof using the Fiat-Shamir transformation
-        if receive_fiat_shamir_proof(u, c, z, g, p, q, h, AUX):
+        if receive_fiat_shamir_proof(u, c, z, g, p, q, h, aux):
+            publish_vote(vote, u, c, z)
+
             print("Fiat-Shamir proof received successfully")
-            return {'return code': 'Verifier Acknowledged ZKP secret key possessed by sender'}
+            print(f"Vote '{vote}' accepted. Votes on the board: {[entry['vote'] for entry in BOARD]}")
+            return {'return code': f"Vote '{vote}' accepted: Verifier acknowledge ZKP secret key possessed by sender"}
         else:
             return {'return code': 'failed'}
 

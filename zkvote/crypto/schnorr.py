@@ -76,3 +76,15 @@ def verify_fiat_shamir(g, z, p, q, u,h, c, aux):
         return False
 
     return verify_schnorr(g, z, p, u, h, c)
+
+def make_aux(vote):
+    """
+    Creates an auxiliary string for a given vote.
+    Args:
+        vote (str): The vote to be encoded in the auxiliary string.
+        Putting  the vote inside aux binds the proof to the vote.
+        If anyone changes the vote, the hash of the auxiliary string will change, invalidating the proof.
+    Returns:
+        str: The auxiliary string containing the vote.
+    """
+    return f"zkvote-poc|vote={vote}"

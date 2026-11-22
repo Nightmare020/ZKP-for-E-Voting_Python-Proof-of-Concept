@@ -7,6 +7,7 @@ from print_color import print
 # It's a public 3072-bit safe prime p = 2q + 1, built from the first 1536 bits of the fractional part of pi.
 # Using fixed, published parameters is what the Swiss voting system does.
 # Everyone can check them, and nobody can hide a trapdoor in them.
+# More information about RFC 3526 can be found at https://www.rfc-editor.org/info/rfc3526/
 RFC3526_P_HEX = """
 FFFFFFFF FFFFFFFF C90FDAA2 2168C234 C4C6628B 80DC1CD1
 29024E08 8A67CC74 020BBEA6 3B139B22 514A0879 8E3404DD
@@ -52,4 +53,3 @@ def generate_group():
     # This check ensures that g^q ≡ 1 (mod p) and that no smaller power of g equals 1.
     assert pow(g, q, p) == 1
     return q, p, g
-
