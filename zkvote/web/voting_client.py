@@ -2,14 +2,14 @@ import json as js
 import requests as rq
 
 """
-We keep this viting client separate from the client_app.py because it will make things more scalable 
+We keep this voting client separate from the client_app.py because it will make things more scalable 
 when doing tests and implementing the Fiat-Shamir Transform protocol. 
 For testing, we may test the sender logic without testing Bottle.
 For Fiat-Shamir, we send a single message with (u, c, z), so we don't need to send a commitment and then wait for a challenge. 
 We can just send the commitment, generate the challenge, and then send the response all in one go.
 """
 
-def send_commitment(u):
+def send_commitment(u:int):
     """
     Sends the commitment u to the server and receives a challenge c in response.
     Args:
@@ -23,7 +23,7 @@ def send_commitment(u):
     c = int(response.json().get('c'))
     return c
 
-def send_response(z):
+def send_response(z:int):
     """
     Sends the response z to the server and receives the validation result.
     Args:

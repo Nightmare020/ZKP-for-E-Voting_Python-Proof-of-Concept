@@ -1,4 +1,5 @@
 import hashlib
+from typing import ByteString
 
 def encode_value(value: int | str) -> bytes:
     """

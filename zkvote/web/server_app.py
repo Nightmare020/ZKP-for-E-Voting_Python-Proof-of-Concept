@@ -5,6 +5,9 @@ from zkvote.voting.bulletin_board import receive_commitment, receive_response
 from zkvote.voting.bulletin_board import receive_fiat_shamir_proof, publish_vote, publish_plain_vote, VALID_VOTES, BOARD, PLAIN_BOARD
 from zkvote.crypto.schnorr import make_aux, make_plain_aux, is_valid_commitment
 from zkvote.voting.tally import tally
+from zkvote.voting.bulletin_board import receive_fiat_shamir_proof, publish_vote, VALID_VOTES, BOARD
+from zkvote.crypto.schnorr import make_aux
+from zkvote.voting.writer import writer_update
 
 def old_vote_receiver(p: int, q: int, g: int, h: int) -> None:
     """
@@ -27,7 +30,7 @@ def old_vote_receiver(p: int, q: int, g: int, h: int) -> None:
     def bottle_serv() -> dict[str, int | str]:
         nonlocal stage, u, c
         if stage == 1:
-            u = request.json.get('u')
+            u = int(request.json.get('u'))
             challenge = receive_commitment(u, q, p)
             if challenge is not None:
                 c = challenge

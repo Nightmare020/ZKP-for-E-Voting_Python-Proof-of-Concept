@@ -46,7 +46,6 @@ def generate_fiat_shamir_challenge(g: int, p: int, q: int, h: int, u: int, aux: 
     Returns:
         int: The generated challenge.
     """
-    return hash_to_challenge(q, "SchnorrFiatShamir", p, q, g, h, u, aux)
 
 def verify_fiat_shamir(g: int, z: int, p: int, q: int, u: int, h: int, c: int, aux: str) -> bool:
     """
