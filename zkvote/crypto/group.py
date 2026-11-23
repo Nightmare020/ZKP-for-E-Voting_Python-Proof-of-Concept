@@ -27,13 +27,14 @@ BBE11757 7A615D6C 770988C0 BAD946E2 08E24FA0 74E5AB31
 43DB5BFC E0FD108E 4B82D120 A93AD2CA FFFFFFFF FFFFFFFF
 """
 
-def generate_group():
+def generate_group() -> tuple[int, int, int]:
     """
     Generates a group of prime order q, with a generator g and a safe prime p such that p = 2q + 1.
     Returns:
-        q (int): A prime number representing the order of the group.
-        p (int): A safe prime number such that p = 2q + 1.
-        g (int): A generator of the group.
+        tuple[int, int, int]: A tuple containing:
+            - q (int): A prime number representing the order of the group.
+            - p (int): A safe prime number such that p = 2q + 1.
+            - g (int): A generator of the group.
     """
     # Use the published safe prime p from RFC 3526.
     p = int("".join(RFC3526_P_HEX.split()), 16)

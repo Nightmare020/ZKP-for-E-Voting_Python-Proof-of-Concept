@@ -8,7 +8,7 @@ from zkvote.crypto.schnorr import make_aux
 from zkvote.crypto.elgamal import encode_vote, encrypt
 from zkvote.voting.bulletin_board import VALID_VOTES
 
-def old_vote_sender(p, q, g, x, h) -> None:
+def old_vote_sender(p: int, q: int, g: int, x: int, h: int) -> None:
     """
     This function simulates a voting client that sends a vote using the Schnorr protocol.
     It handles two stages:
@@ -54,7 +54,7 @@ def old_vote_sender(p, q, g, x, h) -> None:
     print(f"{h}\n\n", tag_color='green', tag="h", color='white', background="grey")
     print(f"{x}\n\n", tag_color='green', tag="x", color='white', background="grey")
 
-def fs_vote_sender(p, q, g, x, h, vote, pk) -> None:
+def fs_vote_sender(p: int, q: int, g: int, x: int, h: int, vote: str, pk: int) -> None:
     """
     This function simulates a voting client that sends a vote using the Fiat-Shamir transformation.
     It generates a zero-knowledge proof in one step and sends it to the receiver for verification.

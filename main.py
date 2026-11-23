@@ -1,5 +1,6 @@
 import typer
 import multiprocessing as mp
+from collections.abc import Callable
 from print_color import print
 from zkvote.crypto.group import generate_group
 from zkvote.crypto.schnorr import generate_keypair
@@ -27,7 +28,17 @@ def send(vote: str, mode: str = "old", debug: bool = False) -> None:
     # generated the election keypair
     sk, pk = generate_keypair(p, q, g)
 
-    # Pick the protocol based on the mode
+    """
+    Pick the protocol based on the mode
+    """
+    # A function with any arguments and no return value
+    receiver: Callable[..., None]
+    sender: Callable[..., None]
+
+    # A tuple of any length with ints and strings
+    receiver_args: tuple[int | str, ...]
+    sender_args: tuple[int | str, ...]
+
     if mode == "old":
         receiver, sender = old_vote_receiver, old_vote_sender
         receiver_args = (p, q, g, h)

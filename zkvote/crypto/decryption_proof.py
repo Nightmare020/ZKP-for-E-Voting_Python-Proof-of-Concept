@@ -1,7 +1,7 @@
 from secrets import randbelow
 from zkvote.crypto.hashing import hash_to_challenge
 
-def prove_decryption(g, p, q, pk, sk, a, b, m):
+def prove_decryption(g: int, p: int, q: int, pk: int, sk: int, a: int, b: int, m: int) -> tuple[int, int, int, int]:
     """
     Generate a zero-knowledge proof that the ciphertext (a, b) decrypts to m using sk.
     It is a Schnorr proof (with Fiat-Shamir) done on two bases at the same time, g and a.
@@ -36,7 +36,7 @@ def prove_decryption(g, p, q, pk, sk, a, b, m):
     # Return the decryption proof as a tuple (u1, u2, c, z).
     return u1, u2, c, z
 
-def verify_decryption(g, p, q, pk, a, b, m, u1, u2, c, z):
+def verify_decryption(g: int, p: int, q: int, pk: int, a: int, b: int, m: int, u1: int, u2: int, c: int, z: int) -> bool:
     """
     Verifies a decryption proof using only public values, so sk is not revealed.
 

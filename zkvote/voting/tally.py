@@ -2,7 +2,7 @@ from print_color import print
 from zkvote.crypto.elgamal import decrypt, decode_vote
 from zkvote.crypto.decryption_proof import prove_decryption, verify_decryption
 
-def tally(board, options, g, p, q, pk, sk):
+def tally(board: list[dict], options: list[str], g: int, p: int, q: int, pk: int, sk: int) -> dict[str, int]:
 
     results = {option: 0 for option in options}
 

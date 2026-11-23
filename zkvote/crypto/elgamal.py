@@ -1,6 +1,6 @@
 from secrets import randbelow
 
-def encode_vote(vote, options, g, p):
+def encode_vote(vote: str, options: list, g: int, p: int) -> int:
     """
     Encode a vote as a power of the generator g modulo p.
     The vote is mapped to an index in the options list, and the encoded value is g^(index + 1) mod p.
@@ -17,7 +17,7 @@ def encode_vote(vote, options, g, p):
     """
     return pow(g, options.index(vote) + 1, p)
 
-def decode_vote(m, options, g, p):
+def decode_vote(m: int, options: list, g: int, p: int) -> str | None:
     """
     Decode an encoded vote back to the original option by comparing it with g^i mod p for each option index i.
     Args:
@@ -36,7 +36,7 @@ def decode_vote(m, options, g, p):
             return option
     return None
 
-def encrypt(m, pk, g, p, q):
+def encrypt(m: int, pk: int, g: int, p: int, q: int) -> tuple[int, int]:
     """
     Encrypt a message m using ElGamal encryption with the election public key pk.
     Args:
@@ -59,7 +59,7 @@ def encrypt(m, pk, g, p, q):
     b = (m * pow(pk, k, p)) % p
     return a, b
 
-def decrypt(a, b, sk, p):
+def decrypt(a: int, b: int, sk: int, p: int) -> int:
     """
     Decrypt an ElGamal ciphertext (a, b) using the election secret key sk.
     Args:

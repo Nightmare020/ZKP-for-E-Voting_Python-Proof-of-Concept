@@ -6,7 +6,7 @@ from zkvote.voting.bulletin_board import receive_fiat_shamir_proof, publish_vote
 from zkvote.crypto.schnorr import make_aux, is_valid_commitment
 from zkvote.voting.tally import tally
 
-def old_vote_receiver(p, q, g, h) -> None:
+def old_vote_receiver(p: int, q: int, g: int, h: int) -> None:
     """
     This function sets up a simple web server to receive votes using the Schnorr protocol.
     It handles two stages:
@@ -22,9 +22,9 @@ def old_vote_receiver(p, q, g, h) -> None:
     """
     c = 0
     stage = 1
-    u = None
+    u: int = 0
     @post("/vote")
-    def bottle_serv() -> Any:
+    def bottle_serv() -> dict[str, int | str]:
         nonlocal stage, u, c
         if stage == 1:
             u = request.json.get('u')
@@ -54,7 +54,7 @@ def old_vote_receiver(p, q, g, h) -> None:
     run(host='localhost', port=8082, debug=True, reloader=False)
     pass
 
-def fs_vote_receiver(p, q, g, h, pk, sk) -> None:
+def fs_vote_receiver(p: int, q: int, g: int, h: int, pk: int, sk: int) -> None:
     """
     This function sets up a simple web server to receive votes using the Fiat-Shamir transformation.
     It handles the reception of a zero-knowledge proof in one step, verifying the commitment, challenge, and response.
@@ -69,7 +69,7 @@ def fs_vote_receiver(p, q, g, h, pk, sk) -> None:
         None
     """
     @post("/vote_fs")
-    def bottle_serv_fs() -> Any:
+    def bottle_serv_fs() -> dict[str, int | str]:
         a = request.json.get('a') # encrypted vote component a
         b = request.json.get('b') # encrypted vote component b
         u = request.json.get('u') # commitment
