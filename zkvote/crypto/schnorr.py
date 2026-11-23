@@ -1,7 +1,7 @@
 from random import randint
 from zkvote.crypto.hashing import hash_to_challenge
 
-def generate_keypair(p, q, g):
+def generate_keypair(p: int, q: int, g:int) -> tuple[int,int]:
     """"
     Generates a private key x and a public key h for the given group parameters p, q, and g.
     """
@@ -12,7 +12,7 @@ def generate_keypair(p, q, g):
     h = pow(g, x, p)
     return x, h
 
-def is_valid_commitment(u, q, p):
+def is_valid_commitment(u:int, q:int, p:int) -> bool:
     """
     Checks if the commitment u is valid for the given group parameters q and p.
     We check if u^q mod p == 1, which is a necessary condition for u to be a valid commitment in the group,
@@ -26,14 +26,15 @@ def generate_challenge(q):
     """
     return randint(2, q - 1)
 
-def verify_schnorr(g, z, p, u, h, c):
+#TODO explain this function who the heck is verifying all of this the sender?
+def verify_schnorr(g:int, z:int, p:int, u:int, h:int, c:int) -> bool:
     """
     Verifies the zero-knowledge proof by checking if g^z mod p == (u * h^c) mod p.
     This equation is derived from the properties of the Schnorr protocol.
     """
     return pow(g, z, p) == (u * pow(h, c, p)) % p
 
-def generate_fiat_shamir_challenge(g, p, q, h, u, aux):
+def generate_fiat_shamir_challenge(g:int, p:int, q:int, h:int, u:int, aux:str) -> int:
     """
     Generates a challenge using the Fiat-Shamir heuristic, which transforms an interactive proof into a non-interactive one.
     Args:
@@ -46,9 +47,14 @@ def generate_fiat_shamir_challenge(g, p, q, h, u, aux):
     Returns:
         int: The generated challenge.
     """
-    return hash_to_challenge(q, "SchnorrFiatShamir", p, q, g, h, u, aux)
 
-def verify_fiat_shamir(g, z, p, q, u,h, c, aux):
+    ret=hash_to_challenge(q, "SchnorrFiatShamir", p, q, g, h, u, aux)
+    if (isinstance(ret,int)):
+        return ret
+    else: 
+        raise ValueError("Invalid numeric parameters provided")
+
+def verify_fiat_shamir(g:int, z:int, p:int, q:int, u:int, h:int, c:int, aux:str) -> bool:
     """
     Verifies the zero-knowledge proof using the Fiat-Shamir transformation.
     Args:
@@ -77,7 +83,7 @@ def verify_fiat_shamir(g, z, p, q, u,h, c, aux):
 
     return verify_schnorr(g, z, p, u, h, c)
 
-def make_aux(vote):
+def make_aux(vote: str) -> str:
     """
     Creates an auxiliary string for a given vote.
     Args:

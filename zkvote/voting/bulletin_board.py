@@ -9,7 +9,7 @@ VALID_VOTES = ["Yes", "No", "Blank"]
 # Every accepted vote is stored and displayed on the bulletin board.
 BOARD = []
 
-def receive_commitment(u, q, p):
+def receive_commitment(u: int, q: int, p: int) -> int:
     """
     Receives a commitment u and verifies its validity.
     If the commitment is valid, generates and returns a challenge c.
@@ -25,7 +25,7 @@ def receive_commitment(u, q, p):
     
     return None
 
-def receive_response(z, c, g, p, u, h):
+def receive_response(z: int, c: int, g: int, p: int, u: int, h:int) -> bool:
     """
     Receives a response z and verifies it against the provided parameters.
     Args:
@@ -40,7 +40,7 @@ def receive_response(z, c, g, p, u, h):
     """
     return verify_schnorr(g, z, p, u, h, c)
 
-def receive_fiat_shamir_proof(u, c, z, g, p, q, h, aux):
+def receive_fiat_shamir_proof(u:int, c:int, z:int, g:int, p:int, q:int, h:int, aux:str) -> bool:
     """
     Receives a zero-knowledge proof using the Fiat-Shamir transformation and verifies it in one step.
     Args:
@@ -63,7 +63,7 @@ def receive_fiat_shamir_proof(u, c, z, g, p, q, h, aux):
     # Verify the zero-knowledge proof using the Fiat-Shamir transformation
     return verify_fiat_shamir(g, z, p, q, u, h, c, aux)
 
-def publish_vote(vote, u, c, z):
+def publish_vote(vote: str, u:int , c:int , z:int) -> None:
     """
     Publishes a vote to the bulletin board.
     Args:

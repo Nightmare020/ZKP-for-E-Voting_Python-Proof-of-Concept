@@ -2,7 +2,7 @@ import json as js
 import requests as rq
 
 """
-We keep this viting client separate from the client_app.py because it will make things more scalable 
+We keep this voting client separate from the client_app.py because it will make things more scalable 
 when doing tests and implementing the Fiat-Shamir Transform protocol. 
 For testing, we may test the sender logic without testing Bottle.
 For Fiat-Shamir, we send a single message with (u, c, z), so we don't need to send a commitment and then wait for a challenge. 
