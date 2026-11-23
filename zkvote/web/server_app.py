@@ -77,10 +77,6 @@ def fs_vote_receiver(p, q, g, h) -> None:
         if vote is None or u is None or c is None or z is None:
             abort(400, "Missing parameters in the request")
 
-        # Only accept the official voting options
-        if vote not in VALID_VOTES:
-            return {'return code': f'failed: {vote} is not a valid voting option'}
-
         # Rebuild aux from the vote received
         #If the vote was changed on the way, the challenge will not match
         aux = make_aux(vote)
@@ -88,7 +84,7 @@ def fs_vote_receiver(p, q, g, h) -> None:
         # Verify the zero-knowledge proof using the Fiat-Shamir transformation
         if receive_fiat_shamir_proof(u, c, z, g, p, q, h, aux):
             writer_update(vote)
-            #publish_vote(vote, u, c, z) unsure if necessary anymore
+            #TODO possibly remove >> publish_vote(vote, u, c, z) unsure if necessary anymore
 
             print("Fiat-Shamir proof received successfully")
             print(f"Vote '{vote}' accepted. Votes on the board: {[entry['vote'] for entry in BOARD]}")
