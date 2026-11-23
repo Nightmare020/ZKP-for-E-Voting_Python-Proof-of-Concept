@@ -2,8 +2,8 @@ from typing import Any
 from bottle import run, post, request, abort
 from print_color import print
 from zkvote.voting.bulletin_board import receive_commitment, receive_response
-from zkvote.voting.bulletin_board import receive_fiat_shamir_proof, publish_vote, VALID_VOTES, BOARD
-from zkvote.crypto.schnorr import make_aux, is_valid_commitment
+from zkvote.voting.bulletin_board import receive_fiat_shamir_proof, publish_vote, publish_plain_vote, VALID_VOTES, BOARD, PLAIN_BOARD
+from zkvote.crypto.schnorr import make_aux, make_plain_aux, is_valid_commitment
 from zkvote.voting.tally import tally
 
 def old_vote_receiver(p: int, q: int, g: int, h: int) -> None:
@@ -55,6 +55,43 @@ def old_vote_receiver(p: int, q: int, g: int, h: int) -> None:
     pass
 
 def fs_vote_receiver(p: int, q: int, g: int, h: int, pk: int, sk: int) -> None:
+
+    @post("/vote_fs")
+    def bottle_serv_fs() -> dict[str, int | str]:
+        vote = request.json.get('vote') # the vote in plain text
+        u = request.json.get('u') # commitment
+        c = request.json.get('c') # challenge
+        z = request.json.get('z') # response
+
+        # Check if any of the required parameters are missing
+        if vote is None or u is None or c is None or z is None:
+            abort(400, "Missing parameters in the request")
+        
+        # The server can read the vote, so it checks it is a valid option before accepting the proof
+        if vote not in VALID_VOTES:
+            return {'return code': 'failed: invalid vote'}
+
+        # Rebuild aux from the vote received
+        # If the vote was changed on the way, the challenge will not match the reconstructed auxiliary data
+        aux = make_plain_aux(vote)
+
+        # Verify the zero-knowledge proof using the Fiat-Shamir transformation
+        if not receive_fiat_shamir_proof(u, c, z, g, p, q, h, aux):
+            return {'return code': 'failed'}
+
+        # No decryption needed, publish the vote directly
+        publish_plain_vote(vote, u, c, z)
+        print("Fiat-Shamir proof received successfully: plain vote published on the bulletin board")
+
+        # The votes are counted on the bulletin board, and anyone can read them
+        votes = [entry['vote'] for entry in PLAIN_BOARD]
+        print(f"{votes}\n\n", tag_color='red', tag="BOARD (anyone can read the votes)", color='white')
+        return {'return code': f"success. Vote '{vote}' accepted, verifier acknowledged the proof"}
+
+    # run the server for receiving plain votes
+    run(host='localhost', port=8082, debug=True, reloader=False)
+
+def enc_vote_receiver(p: int, q: int, g: int, h: int, pk: int, sk: int) -> None:
     """
     This function sets up a simple web server to receive votes using the Fiat-Shamir transformation.
     It handles the reception of a zero-knowledge proof in one step, verifying the commitment, challenge, and response.
@@ -68,8 +105,8 @@ def fs_vote_receiver(p: int, q: int, g: int, h: int, pk: int, sk: int) -> None:
     Returns:
         None
     """
-    @post("/vote_fs")
-    def bottle_serv_fs() -> dict[str, int | str]:
+    @post("/vote_enc")
+    def bottle_serv_enc() -> dict[str, int | str]:
         a = request.json.get('a') # encrypted vote component a
         b = request.json.get('b') # encrypted vote component b
         u = request.json.get('u') # commitment

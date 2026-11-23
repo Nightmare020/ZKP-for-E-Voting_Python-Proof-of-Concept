@@ -4,8 +4,8 @@ from collections.abc import Callable
 from print_color import print
 from zkvote.crypto.group import generate_group
 from zkvote.crypto.schnorr import generate_keypair
-from zkvote.web.server_app import old_vote_receiver, fs_vote_receiver
-from zkvote.web.client_app import old_vote_sender, fs_vote_sender
+from zkvote.web.server_app import old_vote_receiver, fs_vote_receiver, enc_vote_receiver
+from zkvote.web.client_app import old_vote_sender, fs_vote_sender, enc_vote_sender
 
 app = typer.Typer()
 
@@ -25,9 +25,6 @@ def send(vote: str, mode: str = "old", debug: bool = False) -> None:
     # generate the voter's keypair
     x, h = generate_keypair(p, q, g)
 
-    # generated the election keypair
-    sk, pk = generate_keypair(p, q, g)
-
     """
     Pick the protocol based on the mode
     """
@@ -45,10 +42,15 @@ def send(vote: str, mode: str = "old", debug: bool = False) -> None:
         sender_args = (p, q, g, x, h)
     elif mode == "fs":
         receiver, sender = fs_vote_receiver, fs_vote_sender
+        receiver_args = (p, q, g, h)
+        sender_args = (p, q, g, x, h, vote)
+    elif mode == "enc":
+        sk, pk = generate_keypair(p, q, g)
+        receiver, sender = enc_vote_receiver, enc_vote_sender
         receiver_args = (p, q, g, h, pk, sk)
-        sender_args = (p, q, g, x, h, vote, pk)
+        sender_args = (p, q, g, x, h, vote, pk, sk)
     else:
-        raise typer.BadParameter(f"Invalid mode: {mode}. Choose 'old' or 'fs'.")
+        raise typer.BadParameter(f"Invalid mode: {mode}. Choose 'old', 'fs', or 'enc'.")
 
     # start agents
     print(tag_color='magenta', tag="Reached Multipoint", color='white')

@@ -9,6 +9,9 @@ VALID_VOTES = ["Yes", "No", "Blank"]
 # Every accepted vote is stored and displayed on the bulletin board.
 BOARD: list[dict[str, int]] = []
 
+# The bulleting board for votes sent in plain text, anyone can read them.
+PLAIN_BOARD: list[dict[str, str]] = []
+
 def receive_commitment(u: int, q: int, p: int) -> int | None:
     """
     Receives a commitment u and verifies its validity.
@@ -62,6 +65,24 @@ def receive_fiat_shamir_proof(u: int, c: int, z: int, g: int, p: int, q: int, h:
 
     # Verify the zero-knowledge proof using the Fiat-Shamir transformation
     return verify_fiat_shamir(g, z, p, q, u, h, c, aux)
+
+def publish_plain_vote(vote: str, u: int, c: int, z: int) -> None:
+    """
+    Publishes a plain vote to the bulletin board.
+    Args:
+        vote (str): The vote to be published.
+        u (int): The commitment associated with the vote.
+        c (int): The challenge associated with the vote.
+        z (int): The response associated with the vote.
+    Returns:
+        None
+    """
+    PLAIN_BOARD.append({
+        "vote": vote,
+        "u": u,
+        "c": c,
+        "z": z
+    })
 
 def publish_vote(a: int, b: int, u: int, c: int, z: int) -> None:
     """

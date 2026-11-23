@@ -36,6 +36,22 @@ def send_response(z):
     response = rq.post('http://localhost:8082/vote', data=data, headers=headers)
     return str(response.json().get('return code'))
 
+def send_plain_vote(vote: str, u: int, c: int, z: int) -> str:
+    """
+    Sends a plain vote and its zero-knowledge proof to the server for verification.
+    Args:
+        vote (str): The vote to be sent to the server.
+        u (int): The commitment to be sent to the server.
+        c (int): The challenge to be sent to the server.
+        z (int): The response to be sent to the server.
+    Returns:
+        str: The validation result from the server.
+    """
+    data = js.dumps({'vote': vote, 'u': u, 'c': c, 'z': z})
+    headers = {'Content-Type': 'application/json'}
+    response = rq.post('http://localhost:8082/vote_plain', data=data, headers=headers)
+    return str(response.json().get('return code'))
+
 def send_fiat_shamir_proof(a, b, u, c, z):
     """
     Sends the commitment u, challenge c, and response z to the server for verification using the Fiat-Shamir transformation in a single message.

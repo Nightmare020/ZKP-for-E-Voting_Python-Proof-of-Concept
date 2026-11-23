@@ -77,6 +77,18 @@ def verify_fiat_shamir(g: int, z: int, p: int, q: int, u: int, h: int, c: int, a
 
     return verify_schnorr(g, z, p, u, h, c)
 
+def make_plain_aux(vote: str) -> str:
+    """
+    Creates an auxiliary string for a plain vote.
+    Putting the vote inside the auxiliary string binds the proof to the vote.
+    If anyone changes the vote, the hash will change, invalidating the proof.
+    Args:
+        vote (str): The vote to be included in the auxiliary string.
+    Returns:
+        str: The auxiliary string containing the vote.
+    """
+    return f"zkvote-poc|vote={vote}"
+
 def make_aux(a: int, b: int) -> str:
     """
     Creates an auxiliary string for an encrypted ballot (a, b).

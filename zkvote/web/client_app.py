@@ -3,8 +3,8 @@ from print_color import print
 from zkvote.voting.voter import generate_nonce, generate_commitment, generate_response
 from zkvote.web.voting_client import send_commitment, send_response
 from zkvote.voting.voter import generate_fiat_shamir_proof
-from zkvote.web.voting_client import send_fiat_shamir_proof
-from zkvote.crypto.schnorr import make_aux
+from zkvote.web.voting_client import send_fiat_shamir_proof, send_plain_vote
+from zkvote.crypto.schnorr import make_aux, make_plain_aux
 from zkvote.crypto.elgamal import encode_vote, encrypt
 from zkvote.voting.bulletin_board import VALID_VOTES
 
@@ -55,6 +55,32 @@ def old_vote_sender(p: int, q: int, g: int, x: int, h: int) -> None:
     print(f"{x}\n\n", tag_color='green', tag="x", color='white', background="grey")
 
 def fs_vote_sender(p: int, q: int, g: int, x: int, h: int, vote: str, pk: int) -> None:
+
+    time.sleep(6)
+
+    # 1. Bind the vote to the proof, so the vote goes inside the Fiat-Shamir hash, in plain text
+    aux = make_plain_aux(vote)
+    print(f"{vote}\n\n", tag_color='yellow', tag="vote", color='white', background="grey")
+    print(f"{aux}\n\n", tag_color='yellow', tag="aux", color='white', background="grey")
+
+    # 2. Generate the zero-knowledge proof using the Fiat-Shamir transformation, but the server knows the vote from this voter
+    u, c, z = generate_fiat_shamir_proof(g, p, q, x, h, aux)
+    print(f"{u}\n\n", tag_color='yellow', tag="u", color='white', background="grey")
+    print(f"{c}\n\n", tag_color='yellow', tag="c", color='white', background="grey")
+    print(f"{z}\n\n", tag_color='yellow', tag="z", color='white', background="grey")
+
+    # 3. Send the plain vote and its zero-knowledge proof to the server for verification,
+    # but anyone can read the vote
+    response_code = send_plain_vote(vote, u, c, z)
+    print(str(response_code), "\n\n\n", tag_color='yellow', tag="Response", color='white')
+
+    print(tag_color='green', tag="Successfully showed the key worked for public key", color='white')
+    print(f"{h}\n\n", tag_color='green', tag="h", color='white', background="grey")
+    print(f"{x}\n\n", tag_color='green', tag="x", color='white', background="grey")
+    
+    
+
+def enc_vote_sender(p: int, q: int, g: int, x: int, h: int, vote: str, pk: int) -> None:
     """
     This function simulates a voting client that sends a vote using the Fiat-Shamir transformation.
     It generates a zero-knowledge proof in one step and sends it to the receiver for verification.
