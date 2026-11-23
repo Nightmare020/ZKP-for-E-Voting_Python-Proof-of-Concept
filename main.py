@@ -10,7 +10,7 @@ app = typer.Typer()
 
 
 @app.command()
-def vote(vote: str, mode: str="old", debug: bool = False) -> None:
+def vote(vote: str, mode: str="fs", debug: bool = False) -> None:
     """
     Send a message to the specified recipient 
 
@@ -18,28 +18,28 @@ def vote(vote: str, mode: str="old", debug: bool = False) -> None:
         vote: str: the mode of sending. defaults to true
     """
     # generate group parameters
-        q, p, g = generate_group()
-    
-        # generate keypair
-        x, h = generate_keypair(p, q, g)
-    
-        # Pick the protocol based on the mode
-        if mode == "old":
-            receiver, sender = old_vote_receiver, old_vote_sender
-            sender_args = (p, q, g, x, h)
-        elif mode == "fs":
-            receiver, sender = fs_vote_receiver, fs_vote_sender
-            sender_args = (p, q, g, x, h)
-        else:
-            raise typer.BadParameter(f"Invalid mode: {mode}. Choose 'old' or 'fs'.")
-    
-        # start agents
-        print(tag_color='magenta', tag="Reached Multipoint", color='white')
-        p1 = mp.Process(target=receiver, args=(p, q, g, h))
-        p2 = mp.Process(target=sender, args=sender_args)
-        p1.start()
-        p2.start()
-    
+    q, p, g = generate_group()
+
+    # generate keypair
+    x, h = generate_keypair(p, q, g)
+
+    # Pick the protocol based on the mode
+    if mode == "old":
+        print("Old method is not compatible with voting only for demonstration purposes")
+        exit
+    elif mode == "fs":
+        receiver, sender = fs_vote_receiver, fs_vote_sender
+        sender_args = (p, q, g, x, h)
+    else:
+        raise typer.BadParameter(f"Invalid mode: {mode}. Choose 'old' or 'fs'.")
+
+    # start agents
+    print(tag_color='magenta', tag="Reached Multipoint", color='white')
+    p1 = mp.Process(target=receiver, args=(p, q, g, h))
+    p2 = mp.Process(target=sender, args=sender_args)
+    p1.start()
+    p2.start()
+
     
     if __name__== "__main__":
         # Your main code logic here
