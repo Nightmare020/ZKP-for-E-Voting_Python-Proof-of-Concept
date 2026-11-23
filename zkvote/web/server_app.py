@@ -4,6 +4,7 @@ from print_color import print
 from zkvote.voting.bulletin_board import receive_commitment, receive_response
 from zkvote.voting.bulletin_board import receive_fiat_shamir_proof, publish_vote, VALID_VOTES, BOARD
 from zkvote.crypto.schnorr import make_aux
+from zkvote.voting.writer import writer_update
 
 def old_vote_receiver(p, q, g, h) -> None:
     """
@@ -86,7 +87,8 @@ def fs_vote_receiver(p, q, g, h) -> None:
 
         # Verify the zero-knowledge proof using the Fiat-Shamir transformation
         if receive_fiat_shamir_proof(u, c, z, g, p, q, h, aux):
-            publish_vote(vote, u, c, z)
+            writer_update(vote)
+            #publish_vote(vote, u, c, z) unsure if necessary anymore
 
             print("Fiat-Shamir proof received successfully")
             print(f"Vote '{vote}' accepted. Votes on the board: {[entry['vote'] for entry in BOARD]}")
