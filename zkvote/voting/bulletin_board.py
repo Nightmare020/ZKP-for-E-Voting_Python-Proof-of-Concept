@@ -63,11 +63,12 @@ def receive_fiat_shamir_proof(u, c, z, g, p, q, h, aux):
     # Verify the zero-knowledge proof using the Fiat-Shamir transformation
     return verify_fiat_shamir(g, z, p, q, u, h, c, aux)
 
-def publish_vote(vote, u, c, z):
+def publish_vote(a, b, u, c, z):
     """
     Publishes a vote to the bulletin board.
     Args:
-        vote (str): The vote to be published.
+        a (int): The first component of the ballot.
+        b (int): The second component of the ballot.
         u (int): The commitment associated with the vote.
         c (int): The challenge associated with the vote.
         z (int): The response associated with the vote.
@@ -75,7 +76,8 @@ def publish_vote(vote, u, c, z):
         None
     """
     BOARD.append({
-        "vote": vote,
+        "a": a,
+        "b": b,
         "u": u,
         "c": c,
         "z": z

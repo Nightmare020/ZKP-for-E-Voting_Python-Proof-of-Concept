@@ -3,7 +3,8 @@ from bottle import run, post, request, abort
 from print_color import print
 from zkvote.voting.bulletin_board import receive_commitment, receive_response
 from zkvote.voting.bulletin_board import receive_fiat_shamir_proof, publish_vote, VALID_VOTES, BOARD
-from zkvote.crypto.schnorr import make_aux
+from zkvote.crypto.schnorr import make_aux, is_valid_commitment
+from zkvote.voting.tally import tally
 
 def old_vote_receiver(p, q, g, h) -> None:
     """
@@ -53,7 +54,7 @@ def old_vote_receiver(p, q, g, h) -> None:
     run(host='localhost', port=8082, debug=True, reloader=False)
     pass
 
-def fs_vote_receiver(p, q, g, h) -> None:
+def fs_vote_receiver(p, q, g, h, pk, sk) -> None:
     """
     This function sets up a simple web server to receive votes using the Fiat-Shamir transformation.
     It handles the reception of a zero-knowledge proof in one step, verifying the commitment, challenge, and response.
@@ -62,37 +63,42 @@ def fs_vote_receiver(p, q, g, h) -> None:
         q (int): The prime number for the group.
         g (int): The generator for the group.
         h (int): The public key of the sender.
+        pk (int): The public key of the election server.
+        sk (int): The private key of the election server.
     Returns:
         None
     """
     @post("/vote_fs")
     def bottle_serv_fs() -> Any:
-        vote = request.json.get('vote') # the vote to be published (plaintext for now)
+        a = request.json.get('a') # encrypted vote component a
+        b = request.json.get('b') # encrypted vote component b
         u = request.json.get('u') # commitment
         c = request.json.get('c') # challenge
         z = request.json.get('z') # response
 
         # Check if any of the required parameters are missing
-        if vote is None or u is None or c is None or z is None:
+        if a is None or b is None or u is None or c is None or z is None:
             abort(400, "Missing parameters in the request")
 
-        # Only accept the official voting options
-        if vote not in VALID_VOTES:
-            return {'return code': f'failed: {vote} is not a valid voting option'}
+        # The ballot must be made of group elements, same check as u
+        if not (is_valid_commitment(a, q, p) and is_valid_commitment(b, q, p)):
+            return {'return code': f'failed: the ballot is not in the group'}
 
-        # Rebuild aux from the vote received
-        #If the vote was changed on the way, the challenge will not match
-        aux = make_aux(vote)
+        # Rebuild aux from the ballot received
+        #If the ballot was changed on the way, the challenge will not match
+        aux = make_aux(a, b)
 
         # Verify the zero-knowledge proof using the Fiat-Shamir transformation
-        if receive_fiat_shamir_proof(u, c, z, g, p, q, h, aux):
-            publish_vote(vote, u, c, z)
-
-            print("Fiat-Shamir proof received successfully")
-            print(f"Vote '{vote}' accepted. Votes on the board: {[entry['vote'] for entry in BOARD]}")
-            return {'return code': f"Vote '{vote}' accepted: Verifier acknowledge ZKP secret key possessed by sender"}
-        else:
+        if not receive_fiat_shamir_proof(u, c, z, g, p, q, h, aux):
             return {'return code': 'failed'}
+    
+        publish_vote(a, b, u, c, z)
+        print("Fiat-Shamir proof received successfully: encrypted ballot published on the bulletin board")
+
+        # Tally the votes on the bulletin board
+        results = tally(BOARD, VALID_VOTES, g, p, q, pk, sk)
+        print(f"Tally results: {results}\n\n", tag_color='green', tag="RESULTS", color='white')
+        return {'return code': 'success. Encrypted ballot accepted, verifier acknowledged ZKP secret key possessed by sender'}
 
     # run the server to listen for incoming requests on the specified host and port
     run(host='localhost', port=8082, debug=True, reloader=False)

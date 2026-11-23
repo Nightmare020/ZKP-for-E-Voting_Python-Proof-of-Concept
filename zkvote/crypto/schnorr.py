@@ -77,14 +77,17 @@ def verify_fiat_shamir(g, z, p, q, u,h, c, aux):
 
     return verify_schnorr(g, z, p, u, h, c)
 
-def make_aux(vote):
+def make_aux(a, b):
     """
-    Creates an auxiliary string for a given vote.
+    Creates an auxiliary string for an encrypted ballot (a, b).
+    Putting the ballot inside the auxiliary string binds the proof to the ballot.
+    If anyone changes the ballot, the hash will change, invalidating the proof.
     Args:
-        vote (str): The vote to be encoded in the auxiliary string.
-        Putting  the vote inside aux binds the proof to the vote.
-        If anyone changes the vote, the hash of the auxiliary string will change, invalidating the proof.
+        a (int): The first component of the ballot.
+        b (int): The second component of the ballot.
+        Putting  the ballot inside aux binds the proof to the ballot.
+        If anyone changes the ballot, the hash of the auxiliary string will change, invalidating the proof.
     Returns:
-        str: The auxiliary string containing the vote.
+        str: The auxiliary string containing the ballot.
     """
-    return f"zkvote-poc|vote={vote}"
+    return f"zkvote-poc|ballot=({a},{b})"

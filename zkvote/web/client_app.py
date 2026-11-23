@@ -5,6 +5,8 @@ from zkvote.web.voting_client import send_commitment, send_response
 from zkvote.voting.voter import generate_fiat_shamir_proof
 from zkvote.web.voting_client import send_fiat_shamir_proof
 from zkvote.crypto.schnorr import make_aux
+from zkvote.crypto.elgamal import encode_vote, encrypt
+from zkvote.voting.bulletin_board import VALID_VOTES
 
 def old_vote_sender(p, q, g, x, h) -> None:
     """
@@ -52,7 +54,7 @@ def old_vote_sender(p, q, g, x, h) -> None:
     print(f"{h}\n\n", tag_color='green', tag="h", color='white', background="grey")
     print(f"{x}\n\n", tag_color='green', tag="x", color='white', background="grey")
 
-def fs_vote_sender(p, q, g, x, h, vote) -> None:
+def fs_vote_sender(p, q, g, x, h, vote, pk) -> None:
     """
     This function simulates a voting client that sends a vote using the Fiat-Shamir transformation.
     It generates a zero-knowledge proof in one step and sends it to the receiver for verification.
@@ -62,15 +64,32 @@ def fs_vote_sender(p, q, g, x, h, vote) -> None:
         g (int): The generator of the subgroup.
         x (int): The private key.
         h (int): The public key.
+        vote (str): The vote to be sent to the server.
+        pk (int): The public key of the election server.
     Returns:
         None
     """
     time.sleep(6)
 
-    # Generate the zero-knowledge proof using the Fiat-Shamir transformation
-    aux = make_aux(vote)
+    # The server cannot see the actual vote, only the encrypted components, 
+    # so the client checks that the vote is valid before sending it.
+    if vote not in VALID_VOTES:
+        print(f"{vote} is not a valid option {VALID_VOTES}.", tag_color='red', tag="Error", color='white', background="grey")
+        return
+
+    # 1. Encode the vote as a group element: Yes -> g^1, No -> g^2, Blank -> g^3
+    m = encode_vote(vote, VALID_VOTES, g, p)
     print(f"{vote}\n\n", tag_color='yellow', tag="vote", color='white', background="grey")
-    print(f"{aux}\n\n", tag_color='yellow', tag="aux", color='white', background="grey")
+    print(f"{m}\n\n", tag_color='yellow', tag="encoded vote m", color='white', background="grey")
+
+    # 2. Encrypt the code using the public key of the election server on ElGamal, 
+    # so that only the holder of sk can open it
+    a, b = encrypt(m, pk, g, p, q)
+    print(f"{a}\n\n", tag_color='yellow', tag="a", color='white', background="grey")
+    print(f"{b}\n\n", tag_color='yellow', tag="b", color='white', background="grey")
+
+    # 3. Bind the encrypted ballot to the zero-knowledge proof, which goes inside the Fiat-Shamir hash
+    aux = make_aux(a, b)
 
     # Generate the zero-knowledge proof using the Fiat-Shamir transformation
     u, c, z = generate_fiat_shamir_proof(g, p, q, x, h, aux)
@@ -79,7 +98,7 @@ def fs_vote_sender(p, q, g, x, h, vote) -> None:
     print(f"{z}\n\n", tag_color='yellow', tag="z", color='white', background="grey")
 
     # Send the zero-knowledge proof to the receiver and receive the response code
-    response_code = send_fiat_shamir_proof(vote, u, c, z)
+    response_code = send_fiat_shamir_proof(a, b, u, c, z)
     print(str(response_code), "\n\n\n", tag_color='yellow', tag="Response", color='white')
 
     print(tag_color='green', tag="Successfully showed the key worked for public key", color='white')
