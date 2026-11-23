@@ -29,7 +29,7 @@ def vote(vote: str, mode: str="fs", debug: bool = False) -> None:
         exit
     elif mode == "fs":
         receiver, sender = fs_vote_receiver, fs_vote_sender
-        sender_args = (p, q, g, x, h)
+        sender_args = (p, q, g, x, h, vote)
     else:
         raise typer.BadParameter(f"Invalid mode: {mode}. Choose 'old' or 'fs'.")
 
