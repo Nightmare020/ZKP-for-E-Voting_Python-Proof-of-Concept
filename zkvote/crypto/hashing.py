@@ -1,6 +1,7 @@
 import hashlib
+from typing import ByteString
 
-def encode_value(value):
+def encode_value(value: int|str) -> ByteString:
     """
     Encodes an int or str into bytes as: type tag + 8-byte length + data.
     The tag and length make the encoding unambiguous, so that the same bytes are produced for different types of values.
@@ -31,7 +32,7 @@ def encode_value(value):
     # Return the encoded value as: type tag + 8-byte length + data
     return tag + len(data).to_bytes(8, "big") + data
 
-def hash_to_challenge(q, *values):
+def hash_to_challenge(q: int, *values:int|str):
     """
     Hashes a sequence of values into a challenge suitable for cryptographic use.
     Args:

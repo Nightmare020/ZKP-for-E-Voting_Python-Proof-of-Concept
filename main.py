@@ -8,8 +8,11 @@ from zkvote.web.client_app import old_vote_sender, fs_vote_sender
 
 app = typer.Typer()
 
+
 @app.command()
-def send(vote: str, mode: str = "old", debug: bool = False) -> None:
+
+@app.command()
+def send(send: bool, mode: str = "old", debug: bool = False) -> None:
     """
     Send a message to the specified recipient.
 
