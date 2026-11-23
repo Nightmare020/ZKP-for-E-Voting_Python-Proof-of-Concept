@@ -41,7 +41,7 @@ def receive_response(z: int, c: int, g: int, p: int, u: int, h:int) -> bool:
     return verify_schnorr(g, z, p, u, h, c)
 
 def receive_fiat_shamir_proof(u:int, c:int, z:int, g:int, p:int, q:int, h:int, aux:str) -> bool:
-    """
+    """S
     Receives a zero-knowledge proof using the Fiat-Shamir transformation and verifies it in one step.
     Args:
         u (int): The commitment received from the sender.

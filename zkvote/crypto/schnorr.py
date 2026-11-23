@@ -26,7 +26,7 @@ def generate_challenge(q):
     """
     return randint(2, q - 1)
 
-#TODO explain this function who the heck is verifying all of this the sender?
+#TODO explain this function who the heck is verifying all of this, the sender?
 def verify_schnorr(g:int, z:int, p:int, u:int, h:int, c:int) -> bool:
     """
     Verifies the zero-knowledge proof by checking if g^z mod p == (u * h^c) mod p.

@@ -15,7 +15,7 @@ def vote(vote: str, mode: str="fs", debug: bool = False) -> None:
     Send a message to the specified recipient 
 
     Args:
-        vote: str: the mode of sending. defaults to true
+        vote: str: the content or the option voted for.x
     """
     # generate group parameters
     q, p, g = generate_group()
@@ -39,12 +39,6 @@ def vote(vote: str, mode: str="fs", debug: bool = False) -> None:
     p2 = mp.Process(target=sender, args=sender_args)
     p1.start()
     p2.start()
-
-    
-    if __name__== "__main__":
-        # Your main code logic here
-        print(tag_color='green', tag="Reached Entrypoint", color='white')
-        app()
     
 
 @app.command()

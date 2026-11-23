@@ -9,7 +9,7 @@ For Fiat-Shamir, we send a single message with (u, c, z), so we don't need to se
 We can just send the commitment, generate the challenge, and then send the response all in one go.
 """
 
-def send_commitment(u):
+def send_commitment(u:int):
     """
     Sends the commitment u to the server and receives a challenge c in response.
     Args:
@@ -23,7 +23,7 @@ def send_commitment(u):
     c = int(response.json().get('c'))
     return c
 
-def send_response(z):
+def send_response(z:int):
     """
     Sends the response z to the server and receives the validation result.
     Args:
@@ -36,7 +36,7 @@ def send_response(z):
     response = rq.post('http://localhost:8082/vote', data=data, headers=headers)
     return str(response.json().get('return code'))
 
-def send_fiat_shamir_proof(vote, u, c, z):
+def send_fiat_shamir_proof(vote, u:int, c:int, z:int):
     """
     Sends the commitment u, challenge c, and response z to the server for verification using the Fiat-Shamir transformation in a single message.
     Args:
