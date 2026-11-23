@@ -22,12 +22,12 @@ def old_vote_receiver(p, q, g, h) -> None:
     """
     c = 0
     stage = 1
-    u = None
+    u = -99
     @post("/vote")
     def bottle_serv() -> Any:
         nonlocal stage, u, c
         if stage == 1:
-            u = request.json.get('u')
+            u = int(request.json.get('u'))
             challenge = receive_commitment(u, q, p)
             if challenge is not None:
                 c = challenge
@@ -76,12 +76,15 @@ def fs_vote_receiver(p, q, g, h) -> None:
         # Check if any of the required parameters are missing
         if vote is None or u is None or c is None or z is None:
             abort(400, "Missing parameters in the request")
+        
 
         # Rebuild aux from the vote received
         #If the vote was changed on the way, the challenge will not match
         aux = make_aux(vote)
 
         # Verify the zero-knowledge proof using the Fiat-Shamir transformation
+        if vote=="":
+            pass #TODO handle this case for the send command with fs
         if receive_fiat_shamir_proof(u, c, z, g, p, q, h, aux):
             writer_update(vote)
             #TODO possibly remove >> publish_vote(vote, u, c, z) unsure if necessary anymore
@@ -90,7 +93,7 @@ def fs_vote_receiver(p, q, g, h) -> None:
             print(f"Vote '{vote}' accepted. Votes on the board: {[entry['vote'] for entry in BOARD]}")
             return {'return code': f"Vote '{vote}' accepted: Verifier acknowledge ZKP secret key possessed by sender"}
         else:
-            return {'return code': 'failed'}
+            return {'return code': 'failed for unknown reason'}
 
     # run the server to listen for incoming requests on the specified host and port
     run(host='localhost', port=8082, debug=True, reloader=False)
