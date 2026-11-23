@@ -52,7 +52,7 @@ def old_vote_sender(p:int, q:int, g:int, x:int, h:int) -> None:
     print(f"{h}\n\n", tag_color='green', tag="h", color='white', background="grey")
     print(f"{x}\n\n", tag_color='green', tag="x", color='white', background="grey")
 
-def fs_vote_sender(p:int, q:int, g:int, x:int, h:int, vote:str) -> None:
+def fs_vote_sender(p:int, q:int, g:int, x:int, h:int, vote:str="") -> None:
     """
     This function simulates a voting client that sends a vote using the Fiat-Shamir transformation.
     It generates a zero-knowledge proof in one step and sends it to the receiver for verification.
