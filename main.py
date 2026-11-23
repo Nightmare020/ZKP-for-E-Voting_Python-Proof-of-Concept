@@ -48,7 +48,7 @@ def send(vote: str, mode: str = "old", debug: bool = False) -> None:
         sk, pk = generate_keypair(p, q, g)
         receiver, sender = enc_vote_receiver, enc_vote_sender
         receiver_args = (p, q, g, h, pk, sk)
-        sender_args = (p, q, g, x, h, vote, pk, sk)
+        sender_args = (p, q, g, x, h, vote, pk)
     else:
         raise typer.BadParameter(f"Invalid mode: {mode}. Choose 'old', 'fs', or 'enc'.")
 

@@ -54,7 +54,7 @@ def old_vote_sender(p: int, q: int, g: int, x: int, h: int) -> None:
     print(f"{h}\n\n", tag_color='green', tag="h", color='white', background="grey")
     print(f"{x}\n\n", tag_color='green', tag="x", color='white', background="grey")
 
-def fs_vote_sender(p: int, q: int, g: int, x: int, h: int, vote: str, pk: int) -> None:
+def fs_vote_sender(p: int, q: int, g: int, x: int, h: int, vote: str) -> None:
 
     time.sleep(6)
 

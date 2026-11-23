@@ -49,7 +49,7 @@ def send_plain_vote(vote: str, u: int, c: int, z: int) -> str:
     """
     data = js.dumps({'vote': vote, 'u': u, 'c': c, 'z': z})
     headers = {'Content-Type': 'application/json'}
-    response = rq.post('http://localhost:8082/vote_plain', data=data, headers=headers)
+    response = rq.post('http://localhost:8082/vote_fs', data=data, headers=headers)
     return str(response.json().get('return code'))
 
 def send_fiat_shamir_proof(a, b, u, c, z):
@@ -66,5 +66,5 @@ def send_fiat_shamir_proof(a, b, u, c, z):
     """
     data = js.dumps({'a': a, 'b': b, 'u': u, 'c': c, 'z': z})
     headers = {'Content-Type': 'application/json'}
-    response = rq.post('http://localhost:8082/vote_fs', data=data, headers=headers)
+    response = rq.post('http://localhost:8082/vote_enc', data=data, headers=headers)
     return str(response.json().get('return code'))

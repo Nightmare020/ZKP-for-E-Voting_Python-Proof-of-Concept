@@ -54,7 +54,7 @@ def old_vote_receiver(p: int, q: int, g: int, h: int) -> None:
     run(host='localhost', port=8082, debug=True, reloader=False)
     pass
 
-def fs_vote_receiver(p: int, q: int, g: int, h: int, pk: int, sk: int) -> None:
+def fs_vote_receiver(p: int, q: int, g: int, h: int) -> None:
 
     @post("/vote_fs")
     def bottle_serv_fs() -> dict[str, int | str]:

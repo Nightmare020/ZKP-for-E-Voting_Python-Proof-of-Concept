@@ -10,7 +10,7 @@ VALID_VOTES = ["Yes", "No", "Blank"]
 BOARD: list[dict[str, int]] = []
 
 # The bulleting board for votes sent in plain text, anyone can read them.
-PLAIN_BOARD: list[dict[str, str]] = []
+PLAIN_BOARD: list[dict[str, int | str]] = []
 
 def receive_commitment(u: int, q: int, p: int) -> int | None:
     """
