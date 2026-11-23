@@ -79,8 +79,8 @@ def send(mode: str = "old", debug: bool = False) -> None:
     p1.start()
     p2.start()
 
-@app.command
-def read_votes():
+@app.command()
+def read_votes() -> None:
     read_vote_tally()
 
     
