@@ -3,7 +3,7 @@ from zkvote.crypto.schnorr import is_valid_commitment, generate_challenge, verif
 from zkvote.crypto.schnorr import verify_fiat_shamir
 
 # The valid voting options
-VALID_VOTES = ["Yes", "No", "Blank"]
+VALID_VOTES = ["PP", "PSOE", "Sumar", "VOX", "Blank"]
 
 # The public bulletin board for storing and displaying votes
 # Every accepted vote is stored and displayed on the bulletin board.

@@ -8,7 +8,7 @@ from zkvote.crypto.schnorr import make_aux, make_plain_aux
 from zkvote.crypto.elgamal import encode_vote, encrypt
 from zkvote.voting.bulletin_board import VALID_VOTES
 
-def old_vote_sender(p: int, q: int, g: int, x: int, h: int) -> None:
+def old_vote_sender(p: int, q: int, g: int, x: int, h: int, vote: str) -> None:
     """
     This function simulates a voting client that sends a vote using the Schnorr protocol.
     It handles two stages:
@@ -19,6 +19,7 @@ def old_vote_sender(p: int, q: int, g: int, x: int, h: int) -> None:
         q (int): The prime order of the subgroup.
         g (int): The generator of the subgroup.
         x (int): The private key.
+        vote (str): The vote to be sent to the server.
         h (int): The public key.
     Returns:
         None
@@ -37,7 +38,8 @@ def old_vote_sender(p: int, q: int, g: int, x: int, h: int) -> None:
         if stage == 1:
             u = generate_commitment(g, r, p)
             print(f"{u}\n\n", tag_color='yellow', tag="u", color='white', background="grey")
-            c = send_commitment(u)
+            print(f"{vote}\n\n", tag_color='yellow', tag="vote", color='white', background="grey")
+            c = send_commitment(u, vote)
             return c
         if stage == 2:
             z = generate_response(r, x, c, q)
@@ -103,7 +105,7 @@ def enc_vote_sender(p: int, q: int, g: int, x: int, h: int, vote: str, pk: int) 
         print(f"{vote} is not a valid option {VALID_VOTES}.", tag_color='red', tag="Error", color='white', background="grey")
         return
 
-    # 1. Encode the vote as a group element: Yes -> g^1, No -> g^2, Blank -> g^3
+    # 1. Encode the vote as a group element: 1st party -> g^1, 2nd party -> g^2, 3rd party -> g^3, 4th party -> g^4, Blank -> g^5
     m = encode_vote(vote, VALID_VOTES, g, p)
     print(f"{vote}\n\n", tag_color='yellow', tag="vote", color='white', background="grey")
     print(f"{m}\n\n", tag_color='yellow', tag="encoded vote m", color='white', background="grey")

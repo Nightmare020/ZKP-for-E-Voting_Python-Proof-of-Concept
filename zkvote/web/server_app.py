@@ -5,8 +5,6 @@ from zkvote.voting.bulletin_board import receive_commitment, receive_response
 from zkvote.voting.bulletin_board import receive_fiat_shamir_proof, publish_vote, publish_plain_vote, VALID_VOTES, BOARD, PLAIN_BOARD
 from zkvote.crypto.schnorr import make_aux, make_plain_aux, is_valid_commitment
 from zkvote.voting.tally import tally
-from zkvote.voting.bulletin_board import receive_fiat_shamir_proof, publish_vote, VALID_VOTES, BOARD
-from zkvote.crypto.schnorr import make_aux
 from zkvote.voting.writer import writer_update
 
 def old_vote_receiver(p: int, q: int, g: int, h: int) -> None:
@@ -26,11 +24,17 @@ def old_vote_receiver(p: int, q: int, g: int, h: int) -> None:
     c = 0
     stage = 1
     u: int = 0
-    @post("/vote")
+    vote: str = ""
+    @post("/vote_schnorr")
     def bottle_serv() -> dict[str, int | str]:
-        nonlocal stage, u, c
+        nonlocal stage, u, c, vote
         if stage == 1:
             u = int(request.json.get('u'))
+            vote = request.json.get('vote')
+
+            if vote not in VALID_VOTES:
+                abort(400, f"{vote} is not a valid option.")
+
             challenge = receive_commitment(u, q, p)
             if challenge is not None:
                 c = challenge
@@ -42,10 +46,14 @@ def old_vote_receiver(p: int, q: int, g: int, h: int) -> None:
             z = request.json.get('z')
             if z != 0:
                 if receive_response(z, c, g, p, u, h):
-                    print("Vote received successfully")
-                    # reset stage to allow for another person to verify
+                    publish_plain_vote(vote, u, c, z)
+                    writer_update(vote)
+                    print("Schnorr proof received successfully, published on bulletin board in plain text")
+                    votes = [entry['vote'] for entry in PLAIN_BOARD]
+                    print(f"Current votes on the bulletin board: {votes}")
+
                     stage = 1
-                    return {'return code': 'Verifier Acknowledged ZKP secret key possessed by sender'}
+                    return {'return code': f"success. Vote '{vote}' accepted, verifier acknowledged ZKP secret key possessed by sender"}
                 else:
                     # reset stage to allow for another person to verify
                     stage = 1
@@ -84,6 +92,7 @@ def fs_vote_receiver(p: int, q: int, g: int, h: int) -> None:
 
         # No decryption needed, publish the vote directly
         publish_plain_vote(vote, u, c, z)
+        writer_update(vote)
         print("Fiat-Shamir proof received successfully: plain vote published on the bulletin board")
 
         # The votes are counted on the bulletin board, and anyone can read them
