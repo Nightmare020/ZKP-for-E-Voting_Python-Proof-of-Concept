@@ -38,7 +38,7 @@ def test_fiat_shamir_impostor_is_rejected() -> None:
     u, c, z = generate_fiat_shamir_proof(g, p, q, other_x, h, aux)
     assert not verify_fiat_shamir(g, z, p, q, u, h, c, aux)
 
-def test_ecrypt_then_decrypt_gives_every_vote_back() -> None:
+def test_encrypt_then_decrypt_gives_every_vote_back() -> None:
     """
     Decrypting with the secret key returns the encoded vote, for every party.
     """
@@ -46,7 +46,7 @@ def test_ecrypt_then_decrypt_gives_every_vote_back() -> None:
     for party in VALID_VOTES:
         m = encode_vote(party, VALID_VOTES, g, p)
         a, b = encrypt(m, pk, g, p, q)
-        assert decrypt(a, b, sk, p, q, g) == m
+        assert decrypt(a, b, sk, p) == m
 
 def test_decryption_proof_lying_authority_is_caught() -> None:
     """
