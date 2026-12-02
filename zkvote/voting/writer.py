@@ -18,8 +18,16 @@ def writer_update(name:str, filename: str=file_path):
             json.dump({name:1},f,indent=5)
 
 def read_vote_tally(filename: str=file_path) -> str:
-    with open(filename,"r", encoding="utf-8") as f:
-                temp=json.load(f)
-    print(temp)
-    return (temp)
-
+    """
+    Reads the vote counter file and returns the number of votes per party.
+    Before the first vote there is no file yet, so it returns an empty tally instead of crashing
+    Args:
+        filename (str): The path to the vote counter file.
+    Returns:
+        dict[str, int]: A dictionary containing the number of votes per party.
+    """
+    try:
+        with open(filename,"r", encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}

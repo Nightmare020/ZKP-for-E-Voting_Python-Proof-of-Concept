@@ -5,11 +5,22 @@ from zkvote.voting.bulletin_board import receive_commitment, receive_response
 from zkvote.voting.bulletin_board import receive_fiat_shamir_proof, publish_vote, publish_plain_vote, VALID_VOTES, BOARD, PLAIN_BOARD
 from zkvote.crypto.schnorr import make_aux, make_plain_aux, is_valid_commitment
 from zkvote.voting.tally import tally
-from zkvote.voting.writer import writer_update
+from zkvote.voting.writer import writer_update, read_vote_tally
+
+def show_tally() -> None:
+    """
+    Prints the votes counted so far, read from the vote counter file.
+    The file keeps the votes of every previous run, so the tally is always up to date.
+    """
+    counts = read_vote_tally()
+    so_far = {party: counts.get(party, 0) for party in VALID_VOTES}
+    print(f"{so_far}\n\n", tag_color='green', tag="TALLY so far (all runs)", color='white')
 
 def old_vote_receiver(p: int, q: int, g: int, h: int) -> None:
     """
     This function sets up a simple web server to receive votes using the Schnorr protocol.
+    This demo is a simple design which proves that the voter knows x, but the vote is not inside the proof,
+    so an attacker in the middle can change the vote without being detected.
     It handles two stages:
     Stage 1: Receives the ephemeral sign u from the sender and sends back a challenge c.
     Stage 2: Receives the response z from the sender and validates it against the provided parameters.
@@ -52,8 +63,10 @@ def old_vote_receiver(p: int, q: int, g: int, h: int) -> None:
                     votes = [entry['vote'] for entry in PLAIN_BOARD]
                     print(f"Current votes on the bulletin board: {votes}")
 
+                    # Show the current vote tally from the persistent vote counter file
+                    show_tally()
                     stage = 1
-                    return {'return code': f"success. Vote '{vote}' accepted, verifier acknowledged ZKP secret key possessed by sender"}
+                    return {'return code': f"success (demo only: the vote is not bound to the proof). Vote '{vote}' accepted, verifier acknowledged ZKP secret key possessed by sender"}
                 else:
                     # reset stage to allow for another person to verify
                     stage = 1
@@ -62,8 +75,12 @@ def old_vote_receiver(p: int, q: int, g: int, h: int) -> None:
         abort(400, "Invalid stage or request")
         return {"foo": stage}
 
-    run(host='localhost', port=8082, debug=True, reloader=False)
-    pass
+    #Make it clear that this mode is only a demonstration
+    print("Mode old is a demo of interactive Schnorr only: the vote is not bound to the proof, so it can be changed on the way.", tag_color='red', tag="WARNING", color='white')
+
+    # SHow the votes from previous runs, so the tally is up to date from the start
+    show_tally()
+    run(host='localhost', port=8081, debug=True, reloader=False)
 
 def fs_vote_receiver(p: int, q: int, g: int, h: int) -> None:
 
@@ -98,8 +115,11 @@ def fs_vote_receiver(p: int, q: int, g: int, h: int) -> None:
         # The votes are counted on the bulletin board, and anyone can read them
         votes = [entry['vote'] for entry in PLAIN_BOARD]
         print(f"{votes}\n\n", tag_color='red', tag="BOARD (anyone can read the votes)", color='white')
+        show_tally()
         return {'return code': f"success. Vote '{vote}' accepted, verifier acknowledged the proof"}
 
+    # Show the votes from previous runs, so the tally is up to date from the start
+    show_tally()
     # run the server for receiving plain votes
     run(host='localhost', port=8082, debug=True, reloader=False)
 

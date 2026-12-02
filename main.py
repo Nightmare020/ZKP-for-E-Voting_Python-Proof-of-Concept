@@ -18,6 +18,9 @@ def vote(vote: str, mode: str="fs", debug: bool = False) -> None:
     Args:
         vote (str): The vote to be cast.
         mode (str, optional): The mode of voting. Defaults to "fs".
+            - old: interactive Schnorr, demo only: the vote is not bound to the proof
+            - fs: Fiat-Shamir, vote in plain text, bound to the proof
+            - enc: Fiat-Shamir + ElGamal encryption + tally with decryption proofs
         debug (bool, optional): Whether to enable debug mode. Defaults to False.
     Returns:
             None
@@ -67,7 +70,16 @@ def vote(vote: str, mode: str="fs", debug: bool = False) -> None:
     p2 = mp.Process(target=sender, args=sender_args)
     p1.start()
     p2.start()
-    
+
+@app.command()
+def list_parties() -> None:
+    """
+    Lists the parties we can vote for.
+    Returns:
+        None
+    """
+    for number, party in enumerate(VALID_VOTES, start=1):
+        print(f"{number}. {party}")
 
 @app.command()
 def read_votes() -> None:
@@ -76,7 +88,9 @@ def read_votes() -> None:
     Returns:
         None
     """
-    read_vote_tally()
+    counts = read_vote_tally()
+    for party in VALID_VOTES:
+        print(f"{party}: {counts.get(party, 0)}")
 
     
 

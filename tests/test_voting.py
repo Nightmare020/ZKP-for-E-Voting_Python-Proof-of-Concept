@@ -36,3 +36,11 @@ def test_writer_creates_the_file_and_counts_votes() -> None:
         writer_update("PP", path)
         writer_update("VOX", path)
         assert read_vote_tally(path) == {"PP": 2, "VOX": 1}
+
+def test_reading_votes_without_a_file_gives_an_empty_tally() -> None:
+    """
+    Before the first vote there is no file yet.
+    The tally is empty instead of crashing
+    """
+    with tempfile.TemporaryDirectory() as folder:
+        assert read_vote_tally(os.path.join(folder, "missing.json")) == {}

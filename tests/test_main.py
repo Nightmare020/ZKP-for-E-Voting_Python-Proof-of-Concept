@@ -10,6 +10,7 @@ import main
 from main import app
 from zkvote.web.server_app import old_vote_receiver, fs_vote_receiver, enc_vote_receiver
 from zkvote.web.client_app import old_vote_sender, fs_vote_sender, enc_vote_sender
+from zkvote.voting.bulletin_board import VALID_VOTES
 
 runner = CliRunner()
 
@@ -60,3 +61,12 @@ def test_each_mode_starts_the_right_function_with_the_right_arguments(
     if mode == "enc":
         sk = server_args[-1]
         assert sk not in client_args # only the election authority gets sk, never the voter
+
+def test_list_parties_shows_every_party() -> None:
+    """
+    list-parties prints every party we can vote for.
+    """
+    result = runner.invoke(app, ["list-parties"])
+    assert result.exit_code == 0
+    for party in VALID_VOTES:
+        assert party in result.output
