@@ -49,18 +49,28 @@ def test_each_mode_starts_the_right_function_with_the_right_arguments(
             started.append((self.target, self.args))
 
     monkeypatch.setattr(main.mp, "Process", FakeProcess)
-    result = runner.invoke(app, ["vote", "PP", "--mode", mode])
-    assert result.exit_code == 0
+    args = ["send"] if mode == "old" else ["vote", "PP", "--mode", mode]
+    result = runner.invoke(app, args)
+    assert result.exit_code == 0, result.output
 
     (server_target, server_args), (client_target, client_args) = started
     assert server_target is receiver and client_target is sender
     inspect.signature(receiver).bind(*server_args) # raises TypeError if the arguments do not fit
     inspect.signature(sender).bind(*client_args)
-    assert "PP" in client_args
+
+    if mode == "old":
+        assert len(client_args) == 5
+    else:
+        assert "PP" in client_args
 
     if mode == "enc":
         sk = server_args[-1]
         assert sk not in client_args # only the election authority gets sk, never the voter
+
+def test_vote_rejects_old_mode() -> None:
+    result = runner.invoke(app, ["vote", "PP", "--mode", "old"])
+    assert result.exit_code == 2
+    assert "Invalid mode: old" in result.output
 
 def test_list_parties_shows_every_party() -> None:
     """

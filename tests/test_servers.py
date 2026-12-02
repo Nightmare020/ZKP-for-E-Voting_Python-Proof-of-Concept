@@ -46,18 +46,19 @@ def running_server(receiver: Callable[..., None], *args: int) -> Iterator[str]:
         raise RuntimeError(f"Port {PORT} is busy. Stop main.py before running the tests.")
 
     with tempfile.TemporaryDirectory() as home:
-        # Path.home() reads USERPROFILE on Windows and HOME on Linux/macOS
-        # The server process copies these
+        # The child must import the writer after it inherits the temporary home.
         saved = {name: os.environ.get(name) for name in ("HOME", "USERPROFILE")}
         os.environ["HOME"] = home
         os.environ["USERPROFILE"] = home
-        server = mp.Process(target=receiver, args=args)
-        server.start()
-        for name, value in saved.items(): # Put the real values back for this process
-            if value is None:
-                os.environ.pop(name, None)
-            else:
-                os.environ[name] = value
+        server = mp.get_context("spawn").Process(target=receiver, args=args)
+        try:
+            server.start()
+        finally:
+            for name, value in saved.items():
+                if value is None:
+                    os.environ.pop(name, None)
+                else:
+                    os.environ[name] = value
 
         # Wait for the server to start before yielding control to the caller
         try:
@@ -78,15 +79,13 @@ def post(path: str, data: dict[str, int | str]) -> rq.Response:
     return rq.post(URL + path, json=data, timeout=10)
 
 # -------------------------- One real run per mode (honest voter) --------------------------
-def test_old_end_to_end() -> None:
-    """
-    The real old_voter_sender votes PP.
-    The server accepts it and counts it.
-    """
+def test_old_end_to_end(capsys: pytest.CaptureFixture[str]) -> None:
+    """The real Schnorr sender completes the handshake without recording a vote."""
     x, h = generate_keypair(p, q, g)
     with running_server(old_vote_receiver, p, q, g, h) as counter_file:
-        old_vote_sender(p, q, g, x, h, "PP")
-        assert read_vote_tally(counter_file) == {"PP": 1}
+        old_vote_sender(p, q, g, x, h)
+        assert "Verifier Acknowledged ZKP" in capsys.readouterr().out
+        assert not os.path.exists(counter_file)
 
 def test_fs_end_to_end() -> None:
     """
@@ -121,21 +120,18 @@ def test_enc_end_to_end(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureF
     [(a, b)] = sent
     assert decode_vote(decrypt(a, b, sk, p), VALID_VOTES, g, p) == "VOX"
 
-# -------------------------- An attacker in the middle changes the vote --------------------------
-def test_old_swapped_vote_is_accepted_known_limitation() -> None:
-    """
-    Schnorr has a known limitation in our implementation: the vote is not inside the proof.
-    The voter wants PP, an attacker in the middle changes it to VOX, and the server accepts it.
-    """
+def test_old_invalid_response_is_rejected() -> None:
     x, h = generate_keypair(p, q, g)
     with running_server(old_vote_receiver, p, q, g, h) as counter_file:
-        r = generate_nonce(q)
-        u = generate_commitment(g, r, p)
-        c = post("/vote_schnorr", {"u": u, "vote": "VOX"}).json()["c"] # The attacker replaced PP with VOX
-        z = generate_response(r, x, c, q) # The voter answers as usual
-        assert post("/vote_schnorr", {"z": z}).json()["return code"].startswith("success")
-        assert read_vote_tally(counter_file) == {"VOX": 1}
+        nonce = generate_nonce(q)
+        commitment = generate_commitment(g, nonce, p)
+        challenge = post("/vote_schnorr", {"u": commitment}).json()["c"]
+        response = generate_response(nonce, x, challenge, q)
+        invalid_response = (response + 1) % q or 1
+        assert post("/vote_schnorr", {"z": invalid_response}).json()["return code"] == "failed"
+        assert not os.path.exists(counter_file)
 
+# -------------------------- An attacker in the middle changes the vote --------------------------
 def test_fs_swapped_vote_is_rejected() -> None:
     """
     Fiat-Shamir fixes the previous problem: the vote is inside the hash, so a proof made for PP fails if the vote becomes VOX.
@@ -171,3 +167,4 @@ def test_fs_replayed_vote_is_counted_twice_known_limitation() -> None:
         assert post("/vote_fs", message).json()["return code"].startswith("success")
         assert post("/vote_fs", message).json()["return code"].startswith("success")
         assert read_vote_tally(counter_file) == {"PP": 2}
+
