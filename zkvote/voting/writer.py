@@ -17,7 +17,7 @@ def writer_update(name:str, filename: str=file_path):
         with open(filename,"w",encoding="utf-8") as f:
             json.dump({name:1},f,indent=5)
 
-def read_vote_tally(filename: str=file_path) -> str:
+def read_vote_tally(filename: str=file_path) -> dict:
     """
     Reads the vote counter file and returns the number of votes per party.
     Before the first vote there is no file yet, so it returns an empty tally instead of crashing

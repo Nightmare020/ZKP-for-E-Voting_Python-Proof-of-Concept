@@ -12,13 +12,37 @@ app = typer.Typer()
 
 
 @app.command()
+def send(mode: str="old", debug: bool = False) -> None:
+    """
+    Trigger a interactive Three-Way handshake Schnorr Demo
+    """
+    # generate group parameters
+    q, p, g = generate_group()
+
+    # generate keypair
+    x, h = generate_keypair(p, q, g)
+
+    match mode:
+        case "old":
+            receiver, sender = old_vote_receiver, old_vote_sender
+            receiver_args = (p, q, g, h)
+            sender_args = (p, q, g, x, h)
+        case _:
+            raise typer.BadParameter(f"Invalid mode: {mode}. Choose 'old', 'fs', or 'enc'.")
+        # start agents
+    print(tag_color='magenta', tag="Reached Multipoint", color='white')
+    p1 = mp.Process(target=receiver, args=receiver_args)
+    p2 = mp.Process(target=sender, args=sender_args)
+    p1.start()
+    p2.start()
+
+@app.command()
 def vote(vote: str, mode: str="fs", debug: bool = False) -> None:
     """
     Cast a vote from a party, proving with a zero-knowledge proof that the voter owns the secret key x.
     Args:
         vote (str): The vote to be cast.
         mode (str, optional): The mode of voting. Defaults to "fs".
-            - old: interactive Schnorr, demo only: the vote is not bound to the proof
             - fs: Fiat-Shamir, vote in plain text, bound to the proof
             - enc: Fiat-Shamir + ElGamal encryption + tally with decryption proofs
         debug (bool, optional): Whether to enable debug mode. Defaults to False.
@@ -46,23 +70,21 @@ def vote(vote: str, mode: str="fs", debug: bool = False) -> None:
     # A tuple of any length with ints and strings
     receiver_args: tuple[int | str, ...]
     sender_args: tuple[int | str, ...]
-
-    if mode == "old":
-        receiver, sender = old_vote_receiver, old_vote_sender
-        receiver_args = (p, q, g, h)
-        sender_args = (p, q, g, x, h, vote)
-    elif mode == "fs":
-        receiver, sender = fs_vote_receiver, fs_vote_sender
-        receiver_args = (p, q, g, h)
-        sender_args = (p, q, g, x, h, vote)
-    elif mode == "enc":
-        # generate the election keypair
-        sk, pk = generate_keypair(p, q, g)
-        receiver, sender = enc_vote_receiver, enc_vote_sender
-        receiver_args = (p, q, g, h, pk, sk)
-        sender_args = (p, q, g, x, h, vote, pk)
-    else:
-        raise typer.BadParameter(f"Invalid mode: {mode}. Choose 'old', 'fs', or 'enc'.")
+    match mode:
+        case "fs":
+            receiver, sender = fs_vote_receiver, fs_vote_sender
+            receiver_args = (p, q, g, h)
+            sender_args = (p, q, g, x, h, vote)
+        case "enc":
+            # generate the election keypair
+            sk, pk = generate_keypair(p, q, g)
+            receiver, sender = enc_vote_receiver, enc_vote_sender
+            receiver_args = (p, q, g, h, pk, sk)
+            sender_args = (p, q, g, x, h, vote, pk)
+        case "old":
+            raise typer.BadParameter(f"Invalid mode: {mode}. does not work with sending a vote use send instead")
+        case _:
+            raise typer.BadParameter(f"Invalid mode: {mode}. Choose 'old', 'fs', or 'enc'.")
 
     # start agents
     print(tag_color='magenta', tag="Reached Multipoint", color='white')

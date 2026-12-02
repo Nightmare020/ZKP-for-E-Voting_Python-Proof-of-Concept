@@ -9,7 +9,7 @@ For Fiat-Shamir, we send a single message with (u, c, z), so we don't need to se
 We can just send the commitment, generate the challenge, and then send the response all in one go.
 """
 
-def send_commitment(u:int, vote:str):
+def send_commitment(u:int, vote:str|None=None):
     """
     Sends the commitment u to the server and receives a challenge c in response.
     Args:
@@ -17,9 +17,14 @@ def send_commitment(u:int, vote:str):
     Returns:
         int: The challenge received from the server.
     """
-    data = js.dumps({'u': u, 'vote': vote})
+    if vote!=None:
+        data = js.dumps({'u': u, 'vote': vote})
+    else: 
+        data = js.dumps({'u': u})
     headers = {'Content-Type': 'application/json'}
     response = rq.post('http://localhost:8082/vote_schnorr', data=data, headers=headers)
+    print("HTTP status:", response.status_code)
+    print("Response body:", response.text)
     c = int(response.json().get('c'))
     return c
 
