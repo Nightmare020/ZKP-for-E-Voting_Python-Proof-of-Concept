@@ -1,5 +1,5 @@
 # ZKP- Proof of Concept Codebase:
-- A unsophisticated demo program of a voting system using some standard Zero Knowledge Proof algorithms. Note this implementation is **NOT** intended for production and any improper use of the repository for such does not attribute us _any_ fault. This codebase is meant to be a simple implementation that introduces programmers and architects to some basic concepts of Zero Knowledge Proofs in existing production Voting Machines such as the SwissPost Online Voting Project. 
+- A unsophisticated demo program of a voting system using some standard Zero Knowledge Proof algorithms. Note this implementation is **NOT** intended for production and any improper use of the repository for such does not attribute us _any_ fault. This codebase is meant to be a simple implementation that introduces programmers and architects to some basic concepts of Zero Knowledge Proofs in existing production Voting Machines such as the SwissPost Online Voting Project. It is also not Quantum Safe, if that matters. 
 
 # ZKVote CLI
 
